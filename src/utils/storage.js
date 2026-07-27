@@ -1,7 +1,9 @@
-const STORAGE_KEY = 'user_loans_data';
+const LOANS_KEY = 'user_loans_data';
+const TRANSACTIONS_KEY = 'user_transactions_data';
 
+// --- مدیریت وام‌ها و اقساط ---
 export const getLoans = () => {
-  const data = localStorage.getItem(STORAGE_KEY);
+  const data = localStorage.getItem(LOANS_KEY);
   return data ? JSON.parse(data) : [];
 };
 
@@ -35,7 +37,7 @@ export const saveLoan = (newLoan) => {
   };
 
   loans.push(loanRecord);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+  localStorage.setItem(LOANS_KEY, JSON.stringify(loans));
   return loanRecord;
 };
 
@@ -59,6 +61,36 @@ export const toggleInstallmentStatus = (loanId, installmentId) => {
     return loan;
   });
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLoans));
+  localStorage.setItem(LOANS_KEY, JSON.stringify(updatedLoans));
   return updatedLoans;
+};
+
+// --- مدیریت درآمد و هزینه‌ها ---
+export const getTransactions = () => {
+  const data = localStorage.getItem(TRANSACTIONS_KEY);
+  return data ? JSON.parse(data) : [];
+};
+
+export const saveTransaction = (transaction) => {
+  const transactions = getTransactions();
+  const newRecord = {
+    id: Date.now().toString(),
+    title: transaction.title,
+    amount: Number(transaction.amount),
+    type: transaction.type, // 'INCOME' یا 'EXPENSE'
+    category: transaction.category || 'سایر',
+    date: transaction.date || new Date().toISOString().split('T')[0],
+    createdAt: new Date().toISOString(),
+  };
+
+  transactions.unshift(newRecord);
+  localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(transactions));
+  return newRecord;
+};
+
+export const deleteTransaction = (id) => {
+  const transactions = getTransactions();
+  const filtered = transactions.filter((t) => t.id !== id);
+  localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(filtered));
+  return filtered;
 };
