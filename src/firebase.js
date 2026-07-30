@@ -8,16 +8,18 @@ import {
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// کلیدهای اختصاصی خودت از پنل کنسول فایربیس
+// تنظیمات اختصاصی فایربیس پروژه شما
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBAfivefkMLXlltXeEIwoOhp2IIO_mJw0",
+  authDomain: "my-loan-app-866d4.firebaseapp.com",
+  projectId: "my-loan-app-866d4",
+  storageBucket: "my-loan-app-866d4.firebasestorage.app",
+  messagingSenderId: "434559103748",
+  appId: "1:434559103748:web:b917d41e8a17922a5cd651",
+  measurementId: "G-PPLV478QBX"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
@@ -27,4 +29,4 @@ export {
   signInWithEmailAndPassword, 
   signOut, 
   onAuthStateChanged 
-};
+};git branch
