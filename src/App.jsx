@@ -131,28 +131,17 @@ export default function App() {
 
   // --- Auth Handlers ---
   const handleAuth = async (e) => {
-    e.preventDefault();
-    setAuthError('');
-    try {
-      if (authMode === 'register') {
-        if (!displayName) return setAuthError('لطفاً نام خود را وارد کنید.');
-        const familyCode = familyCodeInput.trim() ? familyCodeInput.trim().toUpperCase() : 'FAM-' + Math.floor(1000 + Math.random() * 9000);
-        
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        // ذخیره کد خانواده در photoURL به عنوان میانبر ساده
-        await userCredential.user.updateProfile({
-          displayName: displayName,
-          photoURL: familyCode
-        });
-        window.location.reload();
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
-    } catch (err) {
-      setAuthError('خطا در ورود/ثبت‌نام. ایمیل یا رمز عبور را بررسی کنید.');
-    }
-  };
-
+  e.preventDefault();
+  try {
+    // کد ثبت‌نام یا ورود شما (مثلاً createUserWithEmailAndPassword)
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("ثبت‌نام با موفقیت انجام شد!");
+  } catch (error) {
+    console.error("کد خطای فایربیس:", error.code);
+    console.error("پیام خطای فایربیس:", error.message);
+    alert("خطا: " + error.message);
+  }
+};
   const handleLogout = () => {
     if (confirm('آیا می‌خواهید از حساب کاربری خارج شوید؟')) {
       signOut(auth);
