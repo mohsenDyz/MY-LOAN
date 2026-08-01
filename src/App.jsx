@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Features from './components/Features';
 import { 
   auth, db, googleProvider, signInWithPopup, 
   createUserWithEmailAndPassword, signInWithEmailAndPassword, 
@@ -151,6 +152,9 @@ export default function App() {
   const totalAssets = balance + boxesTotal;
 
   return (
+
+
+
     <div className="min-h-screen bg-[#090d16] text-slate-100 font-sans" dir="rtl">
       {/* هدر بالای صفحه */}
       <div className="p-4 pb-0 max-w-md mx-auto">
@@ -168,6 +172,11 @@ export default function App() {
           />
         )}
 
+    {activeTab === 'features' && (
+  <div className="p-4">
+    <Features setActiveTab={setActiveTab} />
+  </div>
+)}
         {/* ==================== 2. صفحه وام‌ها ==================== */}
         {/* ==================== 2. صفحه وام‌ها ==================== */}
 {activeTab === 'loans' && (
