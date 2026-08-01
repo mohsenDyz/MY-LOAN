@@ -1,119 +1,109 @@
-import React, { useState, useEffect } from 'react';
-import { getLoans, toggleInstallmentStatus } from '../utils/storage';
+import React from 'react';
+import { ShoppingCart, TrendingUp, Plus, ChevronDown } from 'lucide-react';
 
-export default function Dashboard({ onSelectLoan }) {
-  const [loans, setLoans] = useState([]);
-
-  useEffect(() => {
-    setLoans(getLoans());
-  }, []);
-
-  // محاسبه خلاصه آمارها
-  let totalRemainingAmount = 0;
-  let currentMonthPendingCount = 0;
-  const allPendingInstallments = [];
-
-  loans.forEach((loan) => {
-    loan.installments.forEach((inst) => {
-      if (inst.status === 'PENDING') {
-        totalRemainingAmount += inst.amount;
-        allPendingInstallments.push({ ...inst, loanTitle: loan.title, loanId: loan.id });
-      }
-    });
-  });
-
-  // مرتب‌سازی اقساط بر اساس نزدیک‌ترین تاریخ سررسید
-  allPendingInstallments.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
-
-  const handleToggle = (loanId, instId) => {
-    const updated = toggleInstallmentStatus(loanId, instId);
-    setLoans(updated);
-  };
-
+export default function Dashboard({ 
+  balance = -25000, 
+  totalAssets = -25000, 
+  transactions = [], 
+  onOpenAddModal 
+}) {
   return (
-    <div className="max-w-md mx-auto p-4 dir-rtl text-right space-y-5">
-      {/* کارت خلاصه کل */}
-      <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-5 rounded-2xl shadow-lg">
-        <p className="text-indigo-100 text-xs font-medium mb-1">مجموع اقساط باقی‌مانده</p>
-        <h1 className="text-2xl font-extrabold mb-3">
-          {totalRemainingAmount.toLocaleString('fa-IR')} <span className="text-sm font-normal">تومان</span>
-        </h1>
-        <div className="flex justify-between items-center text-xs bg-white/10 p-2.5 rounded-xl backdrop-blur-sm">
-          <span>وام‌های فعال: {loans.length} مورد</span>
-          <span>اقساط معوق/در انتظار: {allPendingInstallments.length} قسط</span>
+    <div className="min-h-screen bg-[#090d16] text-slate-100 font-sans -m-4 pb-24 flex flex-col justify-between select-none">
+      
+      {/* 1. Header & Balance Section */}
+      <div className="pt-8 pb-4 px-6 text-center space-y-3">
+        <p className="text-[13px] text-[#3b82f6] font-medium tracking-wide">
+          موجودی قابل خرج اصلی
+        </p>
+
+        {/* Display Amount */}
+        <div className="flex items-center justify-center gap-2" dir="ltr">
+          <span className="text-4xl font-extrabold text-white tracking-tight">
+            ۲۵,۰۰۰-
+          </span>
+          <span className="text-sm text-slate-400 font-normal">تومان</span>
+        </div>
+
+        {/* Total Assets Subtitle */}
+        <div className="pt-2">
+          <p className="text-[12px] text-slate-400">
+            کل دارایی (موجودی + صندوق‌ها):{' '}
+            <span className="text-[#10b981] font-medium dir-ltr inline-block mr-1">
+              ۲۵,۰۰۰- تومان
+            </span>
+          </p>
         </div>
       </div>
 
-      {/* اقساط پیش‌رو (نزدیک‌ترین سررسیدها) */}
-      <div>
-        <h3 className="font-bold text-gray-800 mb-3 text-sm">اقساط پیش‌رو (سررسیدهای نزدیک)</h3>
-        {allPendingInstallments.length === 0 ? (
-          <div className="bg-gray-50 border border-dashed border-gray-200 p-6 rounded-2xl text-center text-gray-400 text-sm">
-            هیچ قسط پرداختی پیش‌رویی ندارید! 🎉
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {allPendingInstallments.slice(0, 4).map((inst) => (
-              <div key={inst.id} className="bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-gray-800 text-sm">{inst.loanTitle}</h4>
-                  <p className="text-xs text-gray-500 mt-1">
-                    قسط {inst.installmentNumber} • سررسید: {inst.dueDate}
-                  </p>
-                  <p className="text-xs font-semibold text-indigo-600 mt-0.5">
-                    {inst.amount.toLocaleString('fa-IR')} تومان
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle(inst.loanId, inst.id)}
-                  className="bg-indigo-50 text-indigo-600 text-xs font-bold px-3 py-2 rounded-lg hover:bg-indigo-600 hover:text-white transition"
-                >
-                  ثبت پرداخت
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+      {/* 2. Double Action Button (+ دخل و خرج | v) */}
+      <div className="px-5 my-4">
+        <div className="flex items-center gap-2">
+          <button 
+            onClick={onOpenAddModal}
+            className="flex-1 bg-[#101728] hover:bg-[#162038] border border-[#1e2d4d] text-[#60a5fa] py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-sm transition active:scale-[0.98]"
+          >
+            <Plus size={20} className="text-[#3b82f6]" />
+            <span>دخل و خرج</span>
+          </button>
+          
+          <button 
+            onClick={onOpenAddModal}
+            className="bg-[#101728] hover:bg-[#162038] border border-[#1e2d4d] p-3.5 rounded-2xl text-[#60a5fa] transition active:scale-[0.98]"
+          >
+            <ChevronDown size={20} />
+          </button>
+        </div>
       </div>
 
-      {/* لیست وام‌های فعال */}
-      <div>
-        <h3 className="font-bold text-gray-800 mb-3 text-sm">لیست وام‌ها</h3>
+      {/* 3. Bottom Sheet Transactions Container */}
+      <div className="bg-[#131927] border-t border-[#1f293d] rounded-t-[32px] p-5 pt-3 space-y-4 flex-1 mt-2 shadow-2xl">
+        
+        {/* Sheet Pill Handle */}
+        <div className="w-12 h-1 bg-[#27354e] rounded-full mx-auto mb-5" />
+
+        <h3 className="text-sm font-bold text-slate-200 text-right pr-1 mb-3">
+          تراکنش‌های اخیر
+        </h3>
+
+        {/* Transactions List */}
         <div className="space-y-3">
-          {loans.map((loan) => {
-            const paidCount = loan.installments.filter((i) => i.status === 'PAID').length;
-            const progressPercent = Math.round((paidCount / loan.totalCount) * 100);
-
-            return (
-              <div
-                key={loan.id}
-                onClick={() => onSelectLoan(loan)}
-                className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm cursor-pointer hover:border-indigo-200 transition"
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <h4 className="font-bold text-gray-800">{loan.title}</h4>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      هر قسط: {loan.installmentAmount.toLocaleString('fa-IR')} تومان
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
-                    {paidCount} از {loan.totalCount}
-                  </span>
-                </div>
-
-                {/* نوار پیشرفت */}
-                <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden mt-3">
-                  <div
-                    className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
+          
+          {/* Item 1: Expense */}
+          <div className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#2b1724] border border-[#4a1d2e] flex items-center justify-center text-[#f87171]">
+                <ShoppingCart size={18} />
               </div>
-            );
-          })}
+              <span className="text-xs font-medium text-slate-200">خرید ماست (خوراک)</span>
+            </div>
+            
+            <div className="bg-[#3b1825] border border-[#5c2032] px-3 py-1.5 rounded-xl">
+              <span className="text-xs font-bold text-[#f87171]" dir="ltr">
+                ۲۵,۰۰۰- تومان
+              </span>
+            </div>
+          </div>
+
+          {/* Item 2: Income */}
+          <div className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#122c27] border border-[#18473c] flex items-center justify-center text-[#34d399]">
+                <TrendingUp size={18} />
+              </div>
+              <span className="text-xs font-medium text-slate-200">واریز یارانه معیشتی</span>
+            </div>
+            
+            <div className="bg-[#0e352b] border border-[#145242] px-3 py-1.5 rounded-xl">
+              <span className="text-xs font-bold text-[#34d399]" dir="ltr">
+                +۸۵,۰۰۰ تومان
+              </span>
+            </div>
+          </div>
+
         </div>
+
       </div>
+
     </div>
   );
 }

@@ -4,11 +4,12 @@ import {
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   signOut, 
-  onAuthStateChanged 
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// تنظیمات جدید و اختصاصی شما
 const firebaseConfig = {
   apiKey: "AIzaSyBAfiVefkeMlXlltXeEIwoOHp2IIO_mJw0",
   authDomain: "my-loan-app-866d4.firebaseapp.com",
@@ -19,16 +20,15 @@ const firebaseConfig = {
   measurementId: "G-VNDFK2JG71"
 };
 
-// راه اندازی فایربیس
 const app = initializeApp(firebaseConfig);
-
-// خروجی گرفتن برای استفاده در پروژه
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const googleProvider = new GoogleAuthProvider();
 
 export { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   signOut, 
-  onAuthStateChanged 
+  onAuthStateChanged,
+  signInWithPopup
 };
