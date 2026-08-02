@@ -33,7 +33,7 @@ export default function App() {
   const [password, setPassword] = useState('');
 
   // Main Finance Data
-  const [balance, setBalance] = useState(-25000);
+  const [balance, setBalance] = useState(0);
   const [loans, setLoans] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [boxes, setBoxes] = useState([]);

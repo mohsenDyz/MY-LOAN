@@ -1,9 +1,9 @@
 import React from 'react';
-import { ShoppingCart, TrendingUp, Plus, ChevronDown } from 'lucide-react';
+import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 export default function Dashboard({ 
-  balance = -25000, 
-  totalAssets = -25000, 
+  balance = 0, 
+  totalAssets = 0, 
   transactions = [], 
   onOpenAddModal 
 }) {
@@ -16,10 +16,10 @@ export default function Dashboard({
           موجودی قابل خرج اصلی
         </p>
 
-        {/* Display Amount */}
+        {/* Display Amount (کامپیوتی از پروپس) */}
         <div className="flex items-center justify-center gap-2" dir="ltr">
-          <span className="text-4xl font-extrabold text-white tracking-tight">
-            ۲۵,۰۰۰-
+          <span className={`text-4xl font-extrabold tracking-tight ${balance < 0 ? 'text-rose-400' : 'text-white'}`}>
+            {balance.toLocaleString('fa-IR')}
           </span>
           <span className="text-sm text-slate-400 font-normal">تومان</span>
         </div>
@@ -28,8 +28,8 @@ export default function Dashboard({
         <div className="pt-2">
           <p className="text-[12px] text-slate-400">
             کل دارایی (موجودی + صندوق‌ها):{' '}
-            <span className="text-[#10b981] font-medium dir-ltr inline-block mr-1">
-              ۲۵,۰۰۰- تومان
+            <span className={`font-medium dir-ltr inline-block mr-1 ${totalAssets < 0 ? 'text-rose-400' : 'text-[#10b981]'}`}>
+              {totalAssets.toLocaleString('fa-IR')} تومان
             </span>
           </p>
         </div>
@@ -67,39 +67,47 @@ export default function Dashboard({
 
         {/* Transactions List */}
         <div className="space-y-3">
-          
-          {/* Item 1: Expense */}
-          <div className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#2b1724] border border-[#4a1d2e] flex items-center justify-center text-[#f87171]">
-                <ShoppingCart size={18} />
-              </div>
-              <span className="text-xs font-medium text-slate-200">خرید ماست (خوراک)</span>
-            </div>
-            
-            <div className="bg-[#3b1825] border border-[#5c2032] px-3 py-1.5 rounded-xl">
-              <span className="text-xs font-bold text-[#f87171]" dir="ltr">
-                ۲۵,۰۰۰- تومان
-              </span>
-            </div>
-          </div>
+          {transactions && transactions.length > 0 ? (
+            transactions.map((tx, idx) => {
+              const isExpense = tx.type === 'expense' || (tx.amount && Number(tx.amount) < 0);
+              const amountValue = Math.abs(Number(tx.amount) || 0);
 
-          {/* Item 2: Income */}
-          <div className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#122c27] border border-[#18473c] flex items-center justify-center text-[#34d399]">
-                <TrendingUp size={18} />
-              </div>
-              <span className="text-xs font-medium text-slate-200">واریز یارانه معیشتی</span>
+              return (
+                <div key={tx.id || idx} className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                      isExpense 
+                        ? 'bg-[#2b1724] border border-[#4a1d2e] text-[#f87171]' 
+                        : 'bg-[#122c27] border border-[#18473c] text-[#34d399]'
+                    }`}>
+                      {isExpense ? <ArrowDownRight size={18} /> : <ArrowUpRight size={18} />}
+                    </div>
+                    <div>
+                      <span className="text-xs font-medium text-slate-200 block text-right">
+                        {tx.title || (isExpense ? 'هزینه' : 'درآمد')}
+                      </span>
+                      {tx.category && (
+                        <span className="text-[10px] text-slate-400 block text-right">
+                          {tx.category}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className={isExpense ? "bg-[#3b1825] border border-[#5c2032] px-3 py-1.5 rounded-xl" : "bg-[#0e352b] border border-[#145242] px-3 py-1.5 rounded-xl"}>
+                    <span className={`text-xs font-bold ${isExpense ? 'text-[#f87171]' : 'text-[#34d399]'}`} dir="ltr">
+                      {isExpense ? '-' : '+'}{amountValue.toLocaleString('fa-IR')} تومان
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            /* پیام در صورت خالی بودن لیست تراکنش‌ها */
+            <div className="text-center py-8 border border-dashed border-[#1f293d] rounded-2xl">
+              <p className="text-xs text-slate-400">هنوز هیچ تراکنشی ثبت نشده است</p>
             </div>
-            
-            <div className="bg-[#0e352b] border border-[#145242] px-3 py-1.5 rounded-xl">
-              <span className="text-xs font-bold text-[#34d399]" dir="ltr">
-                +۸۵,۰۰۰ تومان
-              </span>
-            </div>
-          </div>
-
+          )}
         </div>
 
       </div>

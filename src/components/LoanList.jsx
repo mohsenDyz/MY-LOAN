@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Info, Plus, ChevronLeft, CheckCircle2, Wallet } from 'lucide-react';
 
 export default function LoanList({ loans = [], handleDeleteLoan, handleToggleInstallment, onOpenAddModal }) {
-  const [filter, setFilter] = useState('all'); // all | active | completed
+  const [filter, setFilter] = useState('active'); // all | active | completed
   const [selectedLoanForDetails, setSelectedLoanForDetails] = useState(null);
 
   // محاسبات کارت‌های آماری بالای صفحه
@@ -77,12 +77,12 @@ export default function LoanList({ loans = [], handleDeleteLoan, handleToggleIns
         </h3>
 
         <div className="flex bg-[#111726] p-1 rounded-2xl border border-[#1d283d] text-xs">
-          <button 
+          {/* <button 
             onClick={() => setFilter('all')}
             className={`flex-1 py-2 rounded-xl transition font-medium ${filter === 'all' ? 'bg-blue-600 text-white shadow' : 'text-slate-400'}`}
           >
             همه ({loans.length})
-          </button>
+          </button> */}
           <button 
             onClick={() => setFilter('active')}
             className={`flex-1 py-2 rounded-xl transition font-medium ${filter === 'active' ? 'bg-blue-600 text-white shadow' : 'text-slate-400'}`}
@@ -179,37 +179,133 @@ export default function LoanList({ loans = [], handleDeleteLoan, handleToggleIns
       <div className="fixed bottom-20 left-5 z-30">
         <button
           onClick={onOpenAddModal}
-          className="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-5 py-3.5 rounded-full shadow-2xl border border-blue-400/30 flex items-center gap-2 font-bold text-sm active:scale-95 transition-all"
+          className="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white mb-5 px-5 py-3.5 rounded-full shadow-2xl border border-blue-400/30 flex items-center gap-2 font-bold text-sm active:scale-95 transition-all"
         >
           <Plus size={20} />
           <span>وام جدید</span>
         </button>
       </div>
 
-      {/* 5. مدال لیست اقساط وام (وقتی دکمه Info زده شود) */}
-      {selectedLoanForDetails && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-[#111726] border border-[#1d283d] rounded-t-[32px] sm:rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex justify-between items-center border-b border-[#1d283d] pb-3">
-              <h3 className="font-bold text-base text-slate-100">لیست اقساط: {selectedLoanForDetails.title}</h3>
-              <button onClick={() => setSelectedLoanForDetails(null)} className="text-slate-400 text-xs bg-[#182338] px-2.5 py-1 rounded-lg">بستن</button>
+      {/* 5. مدال لیست اقساط و جزئیات وام */}
+{selectedLoanForDetails && (
+  <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="bg-[#111726] border border-[#1d283d] rounded-t-[32px] sm:rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      
+      {/* هدر مدال */}
+      <div className="flex justify-between items-center border-b border-[#1d283d] pb-3">
+        <h3 className="font-bold text-base text-slate-100">جزئیات وام: {selectedLoanForDetails.title}</h3>
+        <button 
+          onClick={() => setSelectedLoanForDetails(null)} 
+          className="text-slate-400 text-xs bg-[#182338] hover:bg-[#202f4c] px-2.5 py-1 rounded-lg transition"
+        >
+          بستن
+        </button>
+      </div>
+
+      {/* خلاصه وضعیت مالی و محاسبات وام */}
+      {(() => {
+        const total = Number(selectedLoanForDetails.totalAmount) || 0;
+        const paidCount = selectedLoanForDetails.paidInstallments || 0;
+        const monthly = Number(selectedLoanForDetails.monthlyAmount) || 0;
+        const paidAmount = paidCount * monthly;
+        const remainingAmount = Math.max(0, total - paidAmount);
+        const totalCount = Number(selectedLoanForDetails.installments) || 1;
+        const progressPercent = Math.min(100, Math.round((paidCount / totalCount) * 100));
+
+        return (
+          <div className="bg-[#182338] border border-[#2a3c5e] rounded-2xl p-3.5 space-y-3">
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div>
+                <span className="text-slate-400 block mb-1">مبلغ کل</span>
+                <span className="font-bold text-slate-200">{total.toLocaleString('fa-IR')}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block mb-1">پرداخت شده</span>
+                <span className="font-bold text-emerald-400">{paidAmount.toLocaleString('fa-IR')}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block mb-1">مانده</span>
+                <span className="font-bold text-rose-400">{remainingAmount.toLocaleString('fa-IR')}</span>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              {Array.from({ length: selectedLoanForDetails.installments || 1 }).map((_, idx) => {
-                const isPaid = idx < (selectedLoanForDetails.paidInstallments || 0);
-                return (
-                  <div key={idx} className={`p-3 rounded-2xl border flex justify-between items-center text-xs ${isPaid ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-[#182338] border-[#2a3c5e] text-slate-300'}`}>
-                    <span>قسط شماره {idx + 1}</span>
-                    <span className="font-bold">{(selectedLoanForDetails.monthlyAmount || 0).toLocaleString('fa-IR')} تومان</span>
-                    <span>{isPaid ? '✓ پرداخت شده' : 'پرداخت نشده'}</span>
-                  </div>
-                );
-              })}
+            {/* نوار پیشرفت */}
+            <div className="w-full bg-[#111726] rounded-full h-2 overflow-hidden border border-[#2a3c5e]">
+              <div 
+                className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              ></div>
+            </div>
+            <div className="flex justify-between text-[10px] text-slate-400">
+              <span>پیشرفت تسویه</span>
+              <span>{progressPercent.toLocaleString('fa-IR')}٪</span>
             </div>
           </div>
+        );
+      })()}
+
+      {/* نمایش یادداشت (در صورت وجود) */}
+      {selectedLoanForDetails.note && (
+        <div className="bg-[#182338]/50 border border-[#2a3c5e]/50 p-3 rounded-xl">
+          <span className="text-[11px] font-semibold text-slate-400 block mb-1">📝 یادداشت:</span>
+          <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">{selectedLoanForDetails.note}</p>
         </div>
       )}
+
+      {/* لیست اقساط */}
+      <div className="space-y-2">
+        <h4 className="text-xs font-bold text-slate-400 mb-1">اقساط</h4>
+        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          {Array.from({ length: selectedLoanForDetails.installments || 1 }).map((_, idx) => {
+            const isPaid = idx < (selectedLoanForDetails.paidInstallments || 0);
+            return (
+              <div 
+                key={idx} 
+                className={`p-3 rounded-2xl border flex justify-between items-center text-xs ${
+                  isPaid 
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' 
+                    : 'bg-[#182338] border-[#2a3c5e] text-slate-300'
+                }`}
+              >
+                <div>
+                  <span className="block font-medium">قسط شماره {idx + 1}</span>
+                  {/* نمایش تاریخ پرداخت یا روز سررسید */}
+                  <span className="text-[10px] opacity-75">
+                    {isPaid 
+                      ? `پرداخت شده` 
+                      : (selectedLoanForDetails.payDay ? `سررسید: ${selectedLoanForDetails.payDay} هر ماه` : '')
+                    }
+                  </span>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">{(selectedLoanForDetails.monthlyAmount || 0).toLocaleString('fa-IR')} تومان</span>
+                  <span className="text-[11px] opacity-90">{isPaid ? '✓' : ''}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* دکمه حذف کامل وام */}
+<div className="pt-2 border-t border-[#1d283d] flex justify-between items-center">
+  <button
+    onClick={() => {
+      if (window.confirm("آیا از حذف کامل این وام مطمئن هستید؟")) {
+        handleDeleteLoan(selectedLoanForDetails.id);
+        setSelectedLoanForDetails(null); // بستن مدال بعد از حذف
+      }
+    }}
+    className="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+  >
+    🗑️ حذف کامل این وام
+  </button>
+</div>
+
+    </div>
+  </div>
+)}
 
     </div>
   );

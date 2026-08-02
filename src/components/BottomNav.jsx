@@ -10,7 +10,7 @@ export default function BottomNav({ activeTab, setActiveTab }) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#0d1322] border-t border-[#1f293d] px-4 py-2 z-40">
+    <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#0d1322] border-t border-[#1f293d] px-4 py-2 z-40 pb-5">
       <div className="flex justify-around items-center">
         {navItems.map((item) => {
           const Icon = item.icon;
