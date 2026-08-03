@@ -3,7 +3,7 @@ import Features from './components/Features';
 import QuitSmokingView from './components/QuitSmokingView';
 import LoanCalculator from './components/LoanCalculator';
 import Transactions from './components/Transactions';
-import FamilySetup from './FamilySetup'; // وارد کردن کامپوننت مدیریت خانواده
+import FamilySetup from './components/FamilySetup';
 import { 
   auth, db, googleProvider, signInWithPopup, 
   createUserWithEmailAndPassword, signInWithEmailAndPassword, 
