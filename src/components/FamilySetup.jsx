@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from './supabaseClient';
+import { supabase } from '../supabaseClient';
 import { Users, PlusCircle, LogIn, Copy, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function FamilySetup({ onFamilyConnected }) {
