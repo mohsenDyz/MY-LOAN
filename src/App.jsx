@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Features from './components/Features';
+import QuitSmokingView from './components/QuitSmokingView';
+import LoanCalculator from './components/LoanCalculator';
+import Transactions from './components/Transactions';
+import FamilySetup from './FamilySetup'; // وارد کردن کامپوننت مدیریت خانواده
 import { 
   auth, db, googleProvider, signInWithPopup, 
   createUserWithEmailAndPassword, signInWithEmailAndPassword, 
@@ -19,34 +23,33 @@ import SavingsBoxes from './components/SavingsBoxes';
 import AddLoanForm from './components/AddLoanForm';
 import LoanList from './components/LoanList';
 import { numberToPersianWords } from './utils/numberToWords';
-
-import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import InstallPWA from './components/InstallPWA';
+import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight, Users, LogOut } from 'lucide-react';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [error, setError] = useState('');
 
-  // Form State
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Main Finance Data
   const [balance, setBalance] = useState(0);
   const [loans, setLoans] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [boxes, setBoxes] = useState([]);
   const [members, setMembers] = useState([]);
 
-  // Transaction Modal State
+  // وضعیت نشست گروه خانواده
+  const [familySession, setFamilySession] = useState(null);
+
   const [showTxModal, setShowTxModal] = useState(false);
   const [txType, setTxType] = useState('expense');
   const [txAmount, setTxAmount] = useState('');
   const [txCategory, setTxCategory] = useState('خوراک');
   const [txTitle, setTxTitle] = useState('');
 
-  // Loans Form State
   const [title, setTitle] = useState('');
   const [totalAmount, setTotalAmount] = useState('');
   const [installments, setInstallments] = useState('');
@@ -56,7 +59,22 @@ export default function App() {
 
   const [showAddLoanModal, setShowAddLoanModal] = useState(false);
 
-  // Listen to Auth
+  const handleBackFromFeature = () => {
+    setActiveTab('features');
+  };
+
+  // دریافت وضعیت خانواده از localStorage در ابتدای لود
+  useEffect(() => {
+    const savedFamily = localStorage.getItem('alive_family_session');
+    if (savedFamily) {
+      try {
+        setFamilySession(JSON.parse(savedFamily));
+      } catch (e) {
+        console.error('خطا در خواندن نشست خانواده', e);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -65,7 +83,6 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Listen to Firestore
   useEffect(() => {
     if (!user) return;
 
@@ -84,7 +101,6 @@ export default function App() {
     return () => { unsubLoans(); unsubTx(); unsubBoxes(); unsubMembers(); };
   }, [user]);
 
-  // Compute Balance
   useEffect(() => {
     let computed = 0;
     transactions.forEach(t => {
@@ -98,7 +114,6 @@ export default function App() {
     setBalance(computed);
   }, [transactions, boxes]);
 
-  // Auth Operations
   const handleAuth = async (e) => {
     e.preventDefault();
     try {
@@ -112,21 +127,26 @@ export default function App() {
     catch (err) { setError('خطا در ورود گوگل.'); }
   };
 
-  // Add Transaction
   const handleAddTransaction = async (e) => {
     e.preventDefault();
     if (!txAmount || !txTitle) return;
     await addDoc(collection(db, "transactions"), {
-      title: txTitle,
-      amount: Number(txAmount),
-      type: txType,
-      category: txCategory,
-      userId: user.uid,
-      createdAt: serverTimestamp()
-    });
+  title: txTitle,
+  amount: Number(txAmount),
+  type: txType,
+  category: txCategory,
+  userId: user.uid,
+  familyId: familySession ? familySession.inviteCode : null, // ذخیره کد خانواده
+  createdAt: serverTimestamp()
+   });
     setTxAmount('');
     setTxTitle('');
     setShowTxModal(false);
+  };
+
+  const handleLeaveFamily = () => {
+    localStorage.removeItem('alive_family_session');
+    setFamilySession(null);
   };
 
   if (!user) {
@@ -151,29 +171,32 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100 font-sans" dir="rtl">
-      {/* هدر بالای صفحه */}
       <div className="p-4 pb-0 max-w-md mx-auto">
         <Header userEmail={user.email} setActiveTab={setActiveTab} />
       </div>
 
       <main className="max-w-md mx-auto">
-        {/* ==================== 1. صفحه داشبورد ==================== */}
+        {/* ==================== صفحات اصلی ==================== */}
         {activeTab === 'dashboard' && (
           <DashboardView 
             balance={balance}
             totalAssets={totalAssets}
             transactions={transactions}
             onOpenModal={() => setShowTxModal(true)}
+            setActiveTab={setActiveTab}
           />
         )}
 
         {activeTab === 'features' && (
           <div className="p-4">
-            <Features setActiveTab={setActiveTab} />
+            <Features 
+              setActiveTab={setActiveTab} 
+              onGoToLoanCalculator={() => setActiveTab('loan_calculator')}
+              onGoToTransactions={() => setActiveTab('transactions')}
+            />
           </div>
         )}
 
-        {/* ==================== 2. صفحه وام‌ها ==================== */}
         {activeTab === 'loans' && (
           <div className="p-4 space-y-6 pb-24">
             <LoanList 
@@ -211,7 +234,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ==================== 3. صفحه صندوق‌های پس‌انداز ==================== */}
         {activeTab === 'savings' && (
           <div className="p-4 pb-24">
             <SavingsBoxes 
@@ -229,13 +251,38 @@ export default function App() {
           </div>
         )}
 
-        {/* ==================== 4. صفحه پروفایل ==================== */}
         {activeTab === 'profile' && (
-          <div className="p-4 pb-24">
+          <div className="p-4 pb-24 space-y-4">
+            {!familySession ? (
+              <FamilySetup onFamilyConnected={(session) => setFamilySession(session)} />
+            ) : (
+              <div className="bg-[#131927] border border-[#1f293d] p-5 rounded-3xl space-y-4 text-white">
+                <div className="flex items-center justify-between border-b border-[#1f293d] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Users className="text-blue-400" size={20} />
+                    <h3 className="text-sm font-bold">اطلاعات گروه خانواده</h3>
+                  </div>
+                  <button 
+                    onClick={handleLeaveFamily}
+                    className="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20"
+                  >
+                    <LogOut size={14} />
+                    <span>خروج از گروه</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <p className="text-slate-300">نام گروه: <span className="font-bold text-white">{familySession.familyName}</span></p>
+                  <p className="text-slate-300">نام شما: <span className="font-bold text-white">{familySession.memberName}</span></p>
+                  <p className="text-slate-300">کد دعوت: <span className="font-mono font-bold text-blue-400 tracking-wider">{familySession.inviteCode}</span></p>
+                </div>
+              </div>
+            )}
+
             <Profile 
               userEmail={user.email} 
               handleLogout={() => signOut(auth)} 
-              familyCode="FAM-88219" 
+              familyCode={familySession ? familySession.inviteCode : 'بدون گروه'} 
               members={members} 
               handleAddMember={async (n, inc) => await addDoc(collection(db, "members"), { name: n, income: inc, userId: user.uid })} 
               handleDeleteMember={async (id) => await deleteDoc(doc(db, "members", id))} 
@@ -243,133 +290,142 @@ export default function App() {
             />
           </div>
         )}
+
+        {/* ==================== صفحات داخلی ==================== */}
+        {activeTab === 'quit_smoking' && (
+          <div className="p-4 pb-24">
+            <QuitSmokingView onBack={handleBackFromFeature} />
+          </div>
+        )}
+
+        {activeTab === 'loan_calculator' && (
+          <div className="p-4 pb-24">
+            <LoanCalculator onBack={handleBackFromFeature} />
+          </div>
+        )}
+
+        {activeTab === 'transactions' && (
+          <div className="p-4 pb-24">
+            <Transactions onBack={handleBackFromFeature} />
+          </div>
+        )}
       </main>
 
-      {/* مدال ثبت تراکنش جدید با دیزاین بزرگ‌تر و سه رقم جداکننده */}
-{showTxModal && (
-  <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
-    <div className="bg-[#131927] border border-[#1f293d] p-6 rounded-t-[32px] sm:rounded-3xl max-w-md w-full space-y-5 shadow-2xl">
-      
-      {/* هدر مدال */}
-      <div className="flex items-center justify-between border-b border-[#1f293d] pb-4">
-        <h3 className="font-bold text-slate-100 text-base">ثبت تراکنش جدید</h3>
-        <button 
-          onClick={() => setShowTxModal(false)}
-          className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-[#182032]"
-        >
-          انصراف
-        </button>
-      </div>
+      {/* مدال ثبت تراکنش جدید */}
+      {showTxModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-[#131927] border border-[#1f293d] p-6 rounded-t-[32px] sm:rounded-3xl max-w-md w-full space-y-5 shadow-2xl">
+            
+            <div className="flex items-center justify-between border-b border-[#1f293d] pb-4">
+              <h3 className="font-bold text-slate-100 text-base">ثبت تراکنش جدید</h3>
+              <button 
+                onClick={() => setShowTxModal(false)}
+                className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-[#182032]"
+              >
+                انصراف
+              </button>
+            </div>
 
-      <form onSubmit={handleAddTransaction} className="space-y-4">
-        
-        {/* عنوان تراکنش */}
-        <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">عنوان تراکنش</label>
-          <input 
-            type="text" 
-            placeholder="مثلاً: خرید سوپرمارکت، حقوق..." 
-            value={txTitle} 
-            onChange={e => setTxTitle(e.target.value)} 
-            className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-sm text-white transition outline-none" 
-            required 
-          />
-        </div>
+            <form onSubmit={handleAddTransaction} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">عنوان تراکنش</label>
+                <input 
+                  type="text" 
+                  placeholder="مثلاً: خرید سوپرمارکت، حقوق..." 
+                  value={txTitle} 
+                  onChange={e => setTxTitle(e.target.value)} 
+                  className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-sm text-white transition outline-none" 
+                  required 
+                />
+              </div>
 
-        {/* مبلغ تراکنش */}
-<div>
-  <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">مبلغ (تومان)</label>
-  <div className="relative">
-    <input 
-      type="text" 
-      inputMode="numeric"
-      placeholder="۰" 
-      value={txAmount} 
-      onChange={e => {
-        // فقط ارقام انگلیسی و فارسی رو نگه می‌داره و تمام کاراکترهای اضافه رو پاک می‌کنه
-        const rawValue = e.target.value.replace(/[^0-9]/g, '');
-        setTxAmount(rawValue);
-      }} 
-      className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 pl-14 rounded-2xl text-lg font-bold text-white text-left font-mono transition outline-none" 
-      dir="ltr" 
-      required 
-    />
-    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">
-      تومان
-    </span>
-  </div>
-  
-  {/* نمایش سه رقم سه رقم و به حروف زیر اینپوت */}
-  {txAmount && (
-    <div className="mt-2 p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1">
-      <p className="text-xs text-blue-300 font-bold text-right dir-ltr">
-        {Number(txAmount).toLocaleString('fa-IR')} تومان
-      </p>
-      <p className="text-[11px] text-blue-400 font-medium text-right">
-        {numberToPersianWords(Number(txAmount))} تومان
-      </p>
-    </div>
-  )}
-</div>
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">مبلغ (تومان)</label>
+                <div className="relative">
+                  <input 
+                    type="text" 
+                    inputMode="numeric"
+                    placeholder="۰" 
+                    value={txAmount} 
+                    onChange={e => {
+                      const rawValue = e.target.value.replace(/[^0-9]/g, '');
+                      setTxAmount(rawValue);
+                    }} 
+                    className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 pl-14 rounded-2xl text-lg font-bold text-white text-left font-mono transition outline-none" 
+                    dir="ltr" 
+                    required 
+                  />
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">
+                    تومان
+                  </span>
+                </div>
+                
+                {txAmount && (
+                  <div className="mt-2 p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1">
+                    <p className="text-xs text-blue-300 font-bold text-right dir-ltr">
+                      {Number(txAmount).toLocaleString('fa-IR')} تومان
+                    </p>
+                    <p className="text-[11px] text-blue-400 font-medium text-right">
+                      {numberToPersianWords(Number(txAmount))} تومان
+                    </p>
+                  </div>
+                )}
+              </div>
 
-        {/* نوع و دسته‌بندی */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">نوع تراکنش</label>
-            <select 
-              value={txType} 
-              onChange={e => setTxType(e.target.value)} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-xs text-white transition outline-none cursor-pointer"
-            >
-              <option value="expense">هزینه (برداشت)</option>
-              <option value="income">درآمد (واریز)</option>
-            </select>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">نوع تراکنش</label>
+                  <select 
+                    value={txType} 
+                    onChange={e => setTxType(e.target.value)} 
+                    className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-xs text-white transition outline-none cursor-pointer"
+                  >
+                    <option value="expense">هزینه (برداشت)</option>
+                    <option value="income">درآمد (واریز)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">دسته‌بندی</label>
+                  <select 
+                    value={txCategory} 
+                    onChange={e => setTxCategory(e.target.value)} 
+                    className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-xs text-white transition outline-none cursor-pointer"
+                  >
+                    <option value="خوراک">خوراک</option>
+                    <option value="قبوض">قبوض</option>
+                    <option value="حقوق">حقوق</option>
+                    <option value="اقساط">اقساط</option>
+                    <option value="سایر">سایر</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-3">
+                <button 
+                  type="submit" 
+                  className="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-sm py-4 rounded-2xl font-bold transition shadow-lg shadow-blue-600/20"
+                >
+                  ثبت تراکنش
+                </button>
+              </div>
+            </form>
           </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5 text-right">دسته‌بندی</label>
-            <select 
-              value={txCategory} 
-              onChange={e => setTxCategory(e.target.value)} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3.5 rounded-2xl text-xs text-white transition outline-none cursor-pointer"
-            >
-              <option value="خوراک">خوراک</option>
-              <option value="قبوض">قبوض</option>
-              <option value="حقوق">حقوق</option>
-              <option value="اقساط">اقساط</option>
-              <option value="سایر">سایر</option>
-            </select>
-          </div>
         </div>
+      )}
 
-        {/* دکمه ثبت */}
-        <div className="pt-3">
-          <button 
-            type="submit" 
-            className="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-sm py-4 rounded-2xl font-bold transition shadow-lg shadow-blue-600/20"
-          >
-            ثبت تراکنش
-          </button>
-        </div>
+      <InstallPWA />
 
-      </form>
-    </div>
-  </div>
-)}
-      {/* نوار ابزار پایینی */}
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
 }
 
-{/* ==================== کامپوننت داخلی داشبورد با Bottom Sheet کامل ==================== */}
-function DashboardView({ balance, totalAssets, transactions, onOpenModal }) {
+function DashboardView({ balance, totalAssets, transactions, onOpenModal, setActiveTab }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className="relative min-h-[calc(100vh-100px)] overflow-hidden">
-      
-      {/* ۱. کارت بالای صفحه (موجودی) */}
       <div className={`pt-4 pb-4 px-5 text-center space-y-3 transition-all duration-300 ${isExpanded ? 'opacity-20 blur-[1px]' : 'opacity-100'}`}>
         <p className="text-[13px] text-[#3b82f6] font-medium tracking-wide">
           موجودی قابل خرج اصلی
@@ -410,14 +466,12 @@ function DashboardView({ balance, totalAssets, transactions, onOpenModal }) {
           </div>
         </div>
       </div>
-
-      {/* ۲. شیت کشویی اصلی (Bottom Sheet) */}
+      
       <div 
         className={`fixed left-0 right-0 max-w-md mx-auto bg-[#131927] border-t border-[#1f293d] rounded-t-[32px] p-5 pt-2 shadow-2xl transition-all duration-300 ease-in-out z-30 flex flex-col ${
           isExpanded ? 'top-[75px] bottom-[64px]' : 'bottom-[64px] h-[52vh]'
         }`}
       >
-        {/* دستگیره بالای شیت (با کلیک روی دستگیره باز و بسته می‌شود) */}
         <div 
           onClick={() => setIsExpanded(!isExpanded)}
           className="w-full py-2.5 cursor-pointer flex justify-center items-center group"
@@ -439,7 +493,6 @@ function DashboardView({ balance, totalAssets, transactions, onOpenModal }) {
           )}
         </div>
 
-        {/* لیست تراکنش‌های واقعی */}
         <div className="space-y-3 overflow-y-auto flex-1 pb-4">
           {transactions && transactions.length > 0 ? (
             transactions.map((tx) => {
@@ -486,9 +539,7 @@ function DashboardView({ balance, totalAssets, transactions, onOpenModal }) {
             </div>
           )}
         </div>
-
       </div>
-
     </div>
   );
 }

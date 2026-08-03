@@ -1,145 +1,161 @@
-import React, { useState } from 'react';
-import { PiggyBank, Users, Calculator, ArrowLeft, ChevronRight, Plus } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Key, Lock, Cigarette, CheckCircle2, Sparkles, Calculator, PieChart, Wallet } from 'lucide-react';
 
 export default function Features({ setActiveTab }) {
-  const [activeSubTab, setActiveSubTab] = useState('main'); // main | calculator | savings
+  const [secretCode, setSecretCode] = useState('');
+  const [unlockedFeatures, setUnlockedFeatures] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
-  // استیت‌های مربوط به محاسبه‌گر وام
-  const [calcAmount, setCalcAmount] = useState('100000000');
-  const [calcMonths, setCalcMonths] = useState('12');
-  const [calcInterest, setCalcInterest] = useState('23');
+  const SECRET_CODES = {
+    'alive': { id: 'quit_smoking', title: 'دستیار ترک سیگار (Alive)', icon: Cigarette }
+  };
 
-  // محاسبات آنلاین محاسبه‌گر
-  const principal = Number(calcAmount) || 0;
-  const months = Number(calcMonths) || 1;
-  const interestRate = Number(calcInterest) || 0;
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem('unlocked_features') || '[]');
+    setUnlockedFeatures(saved);
+  }, []);
 
-  // فرمول محاسبه قسط ماهانه و سود وام
-  const monthlyInterestRate = interestRate / 100 / 12;
-  const monthlyPayment = monthlyInterestRate > 0
-    ? Math.round((principal * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, months)) / (Math.pow(1 + monthlyInterestRate, months) - 1))
-    : Math.round(principal / months);
-  const totalPayment = monthlyPayment * months;
-  const totalInterest = totalPayment - principal;
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    const cleanCode = secretCode.trim().toLowerCase();
 
-  // ۱. نمایش صفحه محاسبه‌گر وام
-  if (activeSubTab === 'calculator') {
-    return (
-      <div className="space-y-5 pb-24 animate-in fade-in duration-200">
-        <div className="flex items-center gap-2 border-b border-[#1d283d] pb-3">
-          <button onClick={() => setActiveSubTab('main')} className="p-1.5 rounded-xl bg-[#182338] text-slate-300">
-            <ChevronRight size={20} />
-          </button>
-          <h3 className="font-bold text-base text-slate-100">محاسبه‌گر اقساط و سود وام</h3>
-        </div>
+    if (SECRET_CODES[cleanCode]) {
+      const feature = SECRET_CODES[cleanCode];
+      
+      if (unlockedFeatures.includes(feature.id)) {
+        setErrorMsg('این قابلیت قبلاً برای شما فعال شده است!');
+        setSuccessMsg('');
+        return;
+      }
 
-        <div className="bg-[#111726] border border-[#1d283d] p-4 rounded-3xl space-y-4">
-          <div>
-            <label className="block text-xs text-slate-400 mb-1.5">مبلغ وام (تومان)</label>
-            <input 
-              type="number" 
-              value={calcAmount} 
-              onChange={e => setCalcAmount(e.target.value)} 
-              className="w-full bg-[#0a0f1d] border border-[#1d283d] focus:border-blue-500 p-3 rounded-2xl text-xs text-white dir-ltr font-mono outline-none" 
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1.5">تعداد بازپرداخت (ماه)</label>
-              <input 
-                type="number" 
-                value={calcMonths} 
-                onChange={e => setCalcMonths(e.target.value)} 
-                className="w-full bg-[#0a0f1d] border border-[#1d283d] focus:border-blue-500 p-3 rounded-2xl text-xs text-white dir-ltr font-mono outline-none" 
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1.5">درصد سود سالانه (%)</label>
-              <input 
-                type="number" 
-                value={calcInterest} 
-                onChange={e => setCalcInterest(e.target.value)} 
-                className="w-full bg-[#0a0f1d] border border-[#1d283d] focus:border-blue-500 p-3 rounded-2xl text-xs text-white dir-ltr font-mono outline-none" 
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* نتیجه محاسبات */}
-        <div className="bg-[#111726] border border-[#1d283d] p-4 rounded-3xl space-y-3">
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-slate-400">مبلغ قسط ماهانه:</span>
-            <span className="font-bold text-emerald-400 text-sm dir-ltr">{monthlyPayment.toLocaleString('fa-IR')} تومان</span>
-          </div>
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-slate-400">کل سود وام:</span>
-            <span className="font-bold text-amber-400 dir-ltr">{Math.max(0, totalInterest).toLocaleString('fa-IR')} تومان</span>
-          </div>
-          <div className="flex justify-between items-center text-xs pt-2 border-t border-[#1d283d]">
-            <span className="text-slate-400">مبلغ بازپرداخت کل:</span>
-            <span className="font-bold text-blue-400 dir-ltr">{totalPayment.toLocaleString('fa-IR')} تومان</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ۲. صفحه اصلی بخش امکانات (Hub)
-  const featuresList = [
-    {
-      id: 'calculator',
-      title: 'محاسبه‌گر وام و تسهیلات',
-      desc: 'محاسبه دقیق اقساط، سود و مبلغ بازپرداخت کل',
-      icon: Calculator,
-      color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-      action: () => setActiveSubTab('calculator')
-    },
-    {
-      id: 'savings',
-      title: 'صندوق‌های پس‌انداز',
-      desc: 'هدف‌گذاری و ذخیره پول برای خریدهای آینده',
-      icon: PiggyBank,
-      color: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-      action: () => alert('بخش صندوق پس‌انداز آماده فراخوانی است')
-    },
-    {
-      id: 'family',
-      title: 'مدیریت مالی خانواده',
-      desc: 'اشتراک‌گذاری حساب‌ها و مدیریت اعضای خانواده',
-      icon: Users,
-      color: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
-      action: () => setActiveTab('profile')
+      const updated = [...unlockedFeatures, feature.id];
+      setUnlockedFeatures(updated);
+      localStorage.setItem('unlocked_features', JSON.stringify(updated));
+      
+      setSuccessMsg(`قابلیت "${feature.title}" با موفقیت فعال شد!`);
+      setErrorMsg('');
+      setSecretCode('');
+    } else {
+      setErrorMsg('کد وارد شده معتبر نیست.');
+      setSuccessMsg('');
     }
-  ];
+  };
 
   return (
-    <div className="space-y-4 pb-24 animate-in fade-in duration-200">
-      <h3 className="text-base font-bold text-slate-100 mb-4">امکانات و ابزارها</h3>
-      
-      <div className="grid gap-3">
-        {featuresList.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              onClick={item.action}
-              className="bg-[#111726] border border-[#1d283d] p-4 rounded-3xl flex items-center justify-between text-right hover:border-slate-700 transition active:scale-[0.98]"
+    <div className="space-y-6 pb-20">
+
+      {/* ۱. امکانات اصلی و پیش‌فرض اپلیکیشن */}
+      <div className="space-y-3">
+        <h3 className="text-xs font-bold text-slate-400 text-right px-1">
+          امکانات و ابزارها
+        </h3>
+
+        {/* محاسبه‌گر وام (قبلی) */}
+        <div 
+          onClick={() => setActiveTab('loan_calculator')} 
+          className="bg-[#182032] border border-[#232f48] hover:border-blue-500/50 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition active:scale-[0.98]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
+              <Calculator size={20} />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-white text-right">محاسبه‌گر وام و اقساط</h4>
+              <p className="text-[11px] text-slate-400 text-right">محاسبه سود، اقساط ماهانه و جدول پرداخت</p>
+            </div>
+          </div>
+          <span className="text-xs bg-[#232f48] text-slate-300 px-3 py-1.5 rounded-xl font-medium">ورود</span>
+        </div>
+
+        {/* مدیریت بودجه و تراکنش‌ها (قبلی) */}
+        <div 
+          onClick={() => setActiveTab('transactions')} 
+          className="bg-[#182032] border border-[#232f48] hover:border-blue-500/50 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition active:scale-[0.98]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <Wallet size={20} />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-white text-right">مدیریت تراکنش‌ها</h4>
+              <p className="text-[11px] text-slate-400 text-right">ثبت درآمدها، هزینه‌ها و گزارش‌گیری</p>
+            </div>
+          </div>
+          <span className="text-xs bg-[#232f48] text-slate-300 px-3 py-1.5 rounded-xl font-medium">ورود</span>
+        </div>
+      </div>
+
+      {/* ۲. امکانات ویژه فعال‌شده با کد مخفی */}
+      {unlockedFeatures.length > 0 && (
+        <div className="space-y-3 pt-2">
+          <h3 className="text-xs font-bold text-slate-400 text-right px-1 flex items-center gap-1.5">
+            <Sparkles size={14} className="text-amber-400" />
+            <span>امکانات ویژه فعال‌شده</span>
+          </h3>
+
+          {unlockedFeatures.includes('quit_smoking') && (
+            <div 
+              onClick={() => setActiveTab('quit_smoking')} 
+              className="bg-[#182032] border border-[#232f48] hover:border-amber-500/50 p-4 rounded-2xl flex items-center justify-between cursor-pointer transition active:scale-[0.98]"
             >
-              <div className="flex items-center gap-3.5">
-                <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${item.color}`}>
-                  <Icon size={22} />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <Cigarette size={20} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-slate-100">{item.title}</h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{item.desc}</p>
+                  <h4 className="text-sm font-bold text-white text-right">دستیار ترک سیگار (Alive)</h4>
+                  <p className="text-[11px] text-slate-400 text-right">کاهش تدریجی و تحلیل رفتار</p>
                 </div>
               </div>
-              <ArrowLeft size={18} className="text-slate-500" />
-            </button>
-          );
-        })}
+              <span className="text-xs bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-xl font-medium">ورود</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ۳. فرم ورود کد مخفی */}
+      <div className="bg-[#131927] border border-[#1f293d] p-5 rounded-2xl space-y-4 mt-6">
+        <div className="flex items-center gap-2">
+          <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
+            <Key size={18} />
+          </div>
+          <div className="text-right">
+            <h4 className="text-xs font-bold text-slate-200">فعال‌سازی امکانات ویژه</h4>
+            <p className="text-[10px] text-slate-400">کد اختصاصی قابلیت مورد نظر را وارد کنید</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleUnlock} className="space-y-3">
+          <div className="relative">
+            <input 
+              type="text"
+              placeholder="کد فعال‌سازی..." 
+              value={secretCode}
+              onChange={(e) => setSecretCode(e.target.value)}
+              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 pr-10 rounded-xl text-xs text-white text-left font-mono outline-none transition"
+              dir="ltr"
+            />
+            <Lock size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          </div>
+
+          {errorMsg && <p className="text-[11px] text-rose-400 text-right">{errorMsg}</p>}
+          {successMsg && (
+            <p className="text-[11px] text-emerald-400 text-right flex items-center gap-1 justify-end">
+              <span>{successMsg}</span>
+              <CheckCircle2 size={12} />
+            </p>
+          )}
+
+          <button 
+            type="submit"
+            className="w-full bg-[#1c263b] hover:bg-blue-600 text-slate-200 hover:text-white text-xs font-bold py-3 rounded-xl transition active:scale-[0.98]"
+          >
+            بررسی و فعال‌سازی
+          </button>
+        </form>
       </div>
+
     </div>
   );
 }
