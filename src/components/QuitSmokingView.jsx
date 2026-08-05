@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import NotificationManager from './NotificationManager';
 import { 
   Cigarette, Clock, AlertTriangle, RefreshCw, Flame, History, 
   CheckCircle2, HelpCircle, Layers, X, Info, Calendar, ChevronLeft 

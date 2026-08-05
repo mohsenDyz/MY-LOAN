@@ -4,6 +4,8 @@ import QuitSmokingView from './components/QuitSmokingView';
 import LoanCalculator from './components/LoanCalculator';
 import Transactions from './components/Transactions';
 import FamilySetup from './components/FamilySetup';
+import NotificationManager from './components/NotificationManager';
+
 import { 
   auth, db, googleProvider, signInWithPopup, 
   createUserWithEmailAndPassword, signInWithEmailAndPassword, 
@@ -75,6 +77,7 @@ export default function App() {
     }
   }, []);
 
+  // احراز هویت
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -83,6 +86,7 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // همگام‌سازی اطلاعات دیتا بیس
   useEffect(() => {
     if (!user) return;
 
@@ -101,6 +105,7 @@ export default function App() {
     return () => { unsubLoans(); unsubTx(); unsubBoxes(); unsubMembers(); };
   }, [user]);
 
+  // محاسبه موجودی اصلی
   useEffect(() => {
     let computed = 0;
     transactions.forEach(t => {
@@ -131,14 +136,14 @@ export default function App() {
     e.preventDefault();
     if (!txAmount || !txTitle) return;
     await addDoc(collection(db, "transactions"), {
-  title: txTitle,
-  amount: Number(txAmount),
-  type: txType,
-  category: txCategory,
-  userId: user.uid,
-  familyId: familySession ? familySession.inviteCode : null, // ذخیره کد خانواده
-  createdAt: serverTimestamp()
-   });
+      title: txTitle,
+      amount: Number(txAmount),
+      type: txType,
+      category: txCategory,
+      userId: user.uid,
+      familyId: familySession ? familySession.inviteCode : null,
+      createdAt: serverTimestamp()
+    });
     setTxAmount('');
     setTxTitle('');
     setShowTxModal(false);
@@ -253,6 +258,9 @@ export default function App() {
 
         {activeTab === 'profile' && (
           <div className="p-4 pb-24 space-y-4">
+            {/* کامپوننت تنظیمات نوتیفیکیشن */}
+            <NotificationManager />
+
             {!familySession ? (
               <FamilySetup onFamilyConnected={(session) => setFamilySession(session)} />
             ) : (
