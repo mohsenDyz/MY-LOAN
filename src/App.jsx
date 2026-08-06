@@ -212,30 +212,40 @@ export default function App() {
             />
 
             <AddLoanForm 
-              isOpen={showAddLoanModal}
-              onClose={() => setShowAddLoanModal(false)}
-              title={title} setTitle={setTitle} 
-              totalAmount={totalAmount} setTotalAmount={setTotalAmount} 
-              installments={installments} setInstallments={setInstallments} 
-              payDay={payDay} setPayDay={setPayDay} 
-              note={note} setNote={setNote} 
-              handleAddLoan={async (e) => {
-                e.preventDefault();
-                if (!title || !totalAmount || !installments) return;
-                await addDoc(collection(db, "loans"), {
-                  title,
-                  totalAmount: Number(totalAmount),
-                  installments: Number(installments),
-                  monthlyAmount: Math.round(Number(totalAmount) / Number(installments)),
-                  paidInstallments: 0,
-                  payDay: payDay ? Number(payDay) : null,
-                  note: note || '',
-                  userId: user.uid
-                });
-                setTitle(''); setTotalAmount(''); setInstallments(''); setPayDay(''); setNote('');
-                setShowAddLoanModal(false);
-              }} 
-            />
+    isOpen={showAddLoanModal}
+    onClose={() => setShowAddLoanModal(false)}
+    title={title} setTitle={setTitle} 
+    principalAmount={principalAmount} setPrincipalAmount={setPrincipalAmount}
+    monthlyAmount={monthlyAmount} setMonthlyAmount={setMonthlyAmount}
+    installments={installments} setInstallments={setInstallments} 
+    payDay={payDay} setPayDay={setPayDay} 
+    note={note} setNote={setNote} 
+    handleAddLoan={async (e) => {
+      e.preventDefault();
+      if (!title || !monthlyAmount || !installments) return;
+      
+      const pAmt = Number(principalAmount) || 0;
+      const mAmt = Number(monthlyAmount);
+      const inst = Number(installments);
+      const totalRepay = mAmt * inst; // کل مبلغ بازپرداخت
+
+      await addDoc(collection(db, "loans"), {
+        title,
+        principalAmount: pAmt,
+        monthlyAmount: mAmt,
+        totalAmount: totalRepay,
+        installments: inst,
+        paidInstallments: 0,
+        payDay: payDay ? Number(payDay) : 1,
+        note: note || '',
+        userId: user.uid,
+        createdAt: serverTimestamp()
+      });
+
+      setTitle(''); setPrincipalAmount(''); setMonthlyAmount(''); setInstallments(''); setPayDay(''); setNote('');
+      setShowAddLoanModal(false);
+    }} 
+  />
           </div>
         )}
 

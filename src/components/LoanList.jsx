@@ -1,9 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Info, Plus, ChevronLeft, CheckCircle2, Wallet } from 'lucide-react';
 
 export default function LoanList({ loans = [], handleDeleteLoan, handleToggleInstallment, onOpenAddModal }) {
   const [filter, setFilter] = useState('active'); // all | active | completed
   const [selectedLoanForDetails, setSelectedLoanForDetails] = useState(null);
+
+  // ============================================================
+  // بخش جدید: درخواست مجوز و سیستم نوتیفیکیشن هوشمند
+  // ============================================================
+  useEffect(() => {
+    // 1. درخواست مجوز نوتیفیکیشن از کاربر در اولین بار
+    if ("Notification" in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
+    // 2. بررسی و ارسال نوتیفیکیشن سررسید اقساط
+    if (!loans || loans.length === 0) return;
+
+    const today = new Date();
+    const currentDay = today.getDate(); // روز فعلی ماه
+
+    loans.forEach(loan => {
+      const paid = loan.paidInstallments || 0;
+      const total = loan.installments || 0;
+
+      // اگر هنوز اقساطی باقی مانده باشد و روز سررسید (payDay) تعیین شده باشد
+      if (paid < total && loan.payDay) {
+        const daysLeft = loan.payDay - currentDay;
+
+        // بررسی موعد (۳ روز قبل، ۱ روز قبل یا خود روز سررسید)
+        if (daysLeft === 3 || daysLeft === 1 || daysLeft === 0) {
+          // ایجاد یک کلید منحصربه‌فرد برای این وام، این ماه و این بازه زمانی
+          const notificationKey = `loan_notif_${loan.id}_${today.getMonth()}_${daysLeft}`;
+          const alreadyNotified = localStorage.getItem(notificationKey);
+
+          if (!alreadyNotified && "Notification" in window && Notification.permission === 'granted') {
+            let messageText = "";
+            if (daysLeft === 0) {
+              messageText = `امروز موعد پرداخت قسط ${loan.title} به مبلغ ${Number(loan.monthlyAmount).toLocaleString('fa-IR')} تومان است! 💳`;
+            } else {
+              messageText = `${daysLeft} روز تا سررسید قسط ${loan.title} باقی مانده است. ⏳`;
+            }
+
+            new Notification(`یادآوری قسط وام: ${loan.title}`, {
+              body: messageText,
+              icon: "/pwa-192x192.png" // مطمئن شوید این آیکون در پوشه public شما وجود دارد
+            });
+
+            // ثبت جلوگیری از ارسال مجدد در همان روز
+            localStorage.setItem(notificationKey, 'true');
+          }
+        }
+      }
+    });
+  }, [loans]);
+  // ============================================================
 
   // محاسبات کارت‌های آماری بالای صفحه
   const totalOriginal = loans.reduce((acc, l) => acc + (l.totalAmount || 0), 0);
@@ -77,12 +128,6 @@ export default function LoanList({ loans = [], handleDeleteLoan, handleToggleIns
         </h3>
 
         <div className="flex bg-[#111726] p-1 rounded-2xl border border-[#1d283d] text-xs">
-          {/* <button 
-            onClick={() => setFilter('all')}
-            className={`flex-1 py-2 rounded-xl transition font-medium ${filter === 'all' ? 'bg-blue-600 text-white shadow' : 'text-slate-400'}`}
-          >
-            همه ({loans.length})
-          </button> */}
           <button 
             onClick={() => setFilter('active')}
             className={`flex-1 py-2 rounded-xl transition font-medium ${filter === 'active' ? 'bg-blue-600 text-white shadow' : 'text-slate-400'}`}

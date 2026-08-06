@@ -1,13 +1,23 @@
 {
-  "short_name": "اقساط من",
-  "name": "مدیریت اقساط و وام‌ها",
-  "icons": [
-    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
-  ],
+  "name": "my-loan",
+  "short_name": "MyLone",
+  "description": "مدیریت مالی ",
   "start_url": "/",
-  "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
   "display": "standalone",
-  "orientation": "portrait"
+  "background_color": "#131927",
+  "theme_color": "#131927",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
