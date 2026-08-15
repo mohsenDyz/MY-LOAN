@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Flame, Plus, Calendar, BarChart3, ChevronRight, Trash2, 
-  Search, Settings, X, Check, Utensils, Edit3
+  Flame, Plus, ChevronRight, Trash2, 
+  Search, Settings, X, Utensils, Edit3
 } from 'lucide-react';
-import { DEFAULT_FOODS } from '../utils/foodData';
+import { DEFAULT_FOODS, FOOD_CATEGORIES } from '../utils/foodData';
 
-// افزودن گزینه کالری سفارشی به لیست غذاها
 const CUSTOM_FOOD_OPTION = {
   id: 'custom_entry',
   name: 'کالری سفارشی / غیره',
   unit: 'دستی',
   caloriePerUnit: 1,
-  isCustom: true
+  isCustom: true,
+  category: 'سایر'
 };
 
 export default function CalorieTracker({ onBack }) {
@@ -22,18 +22,19 @@ export default function CalorieTracker({ onBack }) {
   const [dailyGoal, setDailyGoal] = useState(2000);
   const [weeklyGoal, setWeeklyGoal] = useState(14000);
   const [monthlyGoal, setMonthlyGoal] = useState(60000);
+  
+  // استیت‌های مدال هدف (اصلاح خطای صفحه سفید)
+  const [showGoalModal, setShowGoalModal] = useState(false);
+  const [tempDailyGoal, setTempDailyGoal] = useState(2000);
 
   // فرم ثبت
   const [selectedFood, setSelectedFood] = useState(null);
   const [quantity, setQuantity] = useState('1');
-  const [customCalories, setCustomCalories] = useState(''); // برای کالری دستی
-  const [customName, setCustomName] = useState(''); // نام خوراکی دستی
+  const [customCalories, setCustomCalories] = useState('');
+  const [customName, setCustomName] = useState('');
   const [showFoodDrawer, setShowFoodDrawer] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // مدال هدف
-  const [showGoalModal, setShowGoalModal] = useState(false);
-  const [tempDailyGoal, setTempDailyGoal] = useState(2000);
+  const [selectedCategory, setSelectedCategory] = useState('همه');
 
   useEffect(() => {
     const savedLogs = JSON.parse(localStorage.getItem('calorie_logs') || '[]');
@@ -117,15 +118,18 @@ export default function CalorieTracker({ onBack }) {
   const monthLogs = logs.filter(l => new Date(l.date) >= thirtyDaysAgo);
   const monthCalories = monthLogs.reduce((acc, c) => acc + c.calories, 0);
 
-  const foodsListWithCustom = [CUSTOM_FOOD_OPTION, ...DEFAULT_FOODS];
-  const filteredFoods = foodsListWithCustom.filter(f => 
-    f.name.includes(searchQuery) || f.unit.includes(searchQuery)
-  );
+  const foodsListWithCustom = [CUSTOM_FOOD_OPTION, ...(DEFAULT_FOODS || [])];
+  
+  const filteredFoods = foodsListWithCustom.filter(f => {
+    const matchesSearch = f.name.includes(searchQuery) || f.unit.includes(searchQuery);
+    const matchesCategory = selectedCategory === 'همه' || f.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="space-y-5 pb-20 text-right">
       
-      {/* هدر صفحه - دکمه برگشت اصلاح‌شده به سمت راست */}
+      {/* هدر صفحه */}
       <div className="flex items-center justify-between border-b border-[#1f293d] pb-4">
         <div className="flex items-center gap-3">
           <button 
@@ -211,7 +215,6 @@ export default function CalorieTracker({ onBack }) {
         </h3>
 
         <form onSubmit={handleAddLog} className="space-y-3">
-          {/* دکمه انتخاب خوراکی */}
           <div>
             <label className="block text-[11px] text-slate-400 mb-1.5">انتخاب خوراکی</label>
             <button
@@ -229,7 +232,6 @@ export default function CalorieTracker({ onBack }) {
             </button>
           </div>
 
-          {/* فیلدهای اختصاصی کالری دستی */}
           {selectedFood?.isCustom && (
             <div className="space-y-3 animate-in fade-in duration-200">
               <div>
@@ -255,7 +257,6 @@ export default function CalorieTracker({ onBack }) {
             </div>
           )}
 
-          {/* فیلد مقدار مصرف استاندارد */}
           {selectedFood && !selectedFood.isCustom && (
             <div className="grid grid-cols-2 gap-3 animate-in fade-in duration-200">
               <div>
@@ -347,6 +348,23 @@ export default function CalorieTracker({ onBack }) {
                 className="w-full bg-[#182032] border border-[#232f48] focus:border-rose-500 p-3 pr-10 rounded-2xl text-xs text-white outline-none"
               />
               <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+            </div>
+
+            {/* تب‌های دسته‌بندی */}
+            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {(FOOD_CATEGORIES || []).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition ${
+                    selectedCategory === cat 
+                      ? 'bg-rose-500 text-white' 
+                      : 'bg-[#182032] text-slate-400 border border-[#232f48]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1">
