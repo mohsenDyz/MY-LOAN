@@ -5,6 +5,7 @@ import LoanCalculator from './components/LoanCalculator';
 import Transactions from './components/Transactions';
 import FamilySetup from './components/FamilySetup';
 import NotificationManager from './components/NotificationManager';
+import CalorieTracker from './components/CalorieTracker'; // ایمپورت اضافه شد
 
 import { 
   auth, db, googleProvider, signInWithPopup, 
@@ -26,7 +27,7 @@ import AddLoanForm from './components/AddLoanForm';
 import LoanList from './components/LoanList';
 import { numberToPersianWords } from './utils/numberToWords';
 import InstallPWA from './components/InstallPWA';
-import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight, Users, LogOut } from 'lucide-react';
+import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight, Users, LogOut, Key, X, CheckCircle2 } from 'lucide-react';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -52,14 +53,57 @@ export default function App() {
   const [txCategory, setTxCategory] = useState('خوراک');
   const [txTitle, setTxTitle] = useState('');
 
+  // ==================== متغیرهای فرم وام ====================
   const [title, setTitle] = useState('');
-  const [totalAmount, setTotalAmount] = useState('');
-  const [installments, setInstallments] = useState('');
+  const [principalAmount, setPrincipalAmount] = useState(''); 
   const [monthlyAmount, setMonthlyAmount] = useState('');
+  const [installments, setInstallments] = useState('');
   const [payDay, setPayDay] = useState('');
   const [note, setNote] = useState('');
 
   const [showAddLoanModal, setShowAddLoanModal] = useState(false);
+
+  // ==================== کدهای مخفی (Secret Features) ====================
+  const [activeSecretFeatures, setActiveSecretFeatures] = useState(() => {
+    return JSON.parse(localStorage.getItem('secret_features') || '[]');
+  });
+  const [showFullCodeDrawer, setShowFullCodeDrawer] = useState(false);
+  const [showSecretInput, setShowSecretInput] = useState(false);
+  const [secretInputCode, setSecretInputCode] = useState('');
+
+  const handleSecretCodeSubmit = (inputCode) => {
+    const cleanCode = inputCode.trim().toLowerCase();
+    
+    if (cleanCode === 'full') {
+      setShowFullCodeDrawer(true);
+      setSecretInputCode('');
+      setShowSecretInput(false);
+      return;
+    }
+
+    if (cleanCode === 'fat burning') {
+      if (!activeSecretFeatures.includes('calorie_tracker')) {
+        const updated = [...activeSecretFeatures, 'calorie_tracker'];
+        setActiveSecretFeatures(updated);
+        localStorage.setItem('secret_features', JSON.stringify(updated));
+        
+        // تغییر مهم: کاربر را مستقیم به تب کالری‌شمار ببریم
+        setActiveTab('calorie_tracker');
+        
+        alert('بخش کالری‌شمار با موفقیت فعال شد! به صفحه کالری‌شمار هدایت شدید. 🔥');
+        setSecretInputCode('');
+        setShowSecretInput(false);
+      } else {
+        // اگر قبلاً فعال شده، فقط کاربر را به صفحه‌اش ببریم
+        setActiveTab('calorie_tracker');
+        setSecretInputCode('');
+        setShowSecretInput(false);
+      }
+    } else {
+      alert('کد وارد شده صحیح نیست!');
+    }
+  };
+  // =====================================================================
 
   const handleBackFromFeature = () => {
     setActiveTab('features');
@@ -212,40 +256,51 @@ export default function App() {
             />
 
             <AddLoanForm 
-    isOpen={showAddLoanModal}
-    onClose={() => setShowAddLoanModal(false)}
-    title={title} setTitle={setTitle} 
-    principalAmount={principalAmount} setPrincipalAmount={setPrincipalAmount}
-    monthlyAmount={monthlyAmount} setMonthlyAmount={setMonthlyAmount}
-    installments={installments} setInstallments={setInstallments} 
-    payDay={payDay} setPayDay={setPayDay} 
-    note={note} setNote={setNote} 
-    handleAddLoan={async (e) => {
-      e.preventDefault();
-      if (!title || !monthlyAmount || !installments) return;
-      
-      const pAmt = Number(principalAmount) || 0;
-      const mAmt = Number(monthlyAmount);
-      const inst = Number(installments);
-      const totalRepay = mAmt * inst; // کل مبلغ بازپرداخت
+              isOpen={showAddLoanModal}
+              onClose={() => setShowAddLoanModal(false)}
+              title={title} 
+              setTitle={setTitle} 
+              principalAmount={principalAmount} 
+              setPrincipalAmount={setPrincipalAmount}
+              monthlyAmount={monthlyAmount} 
+              setMonthlyAmount={setMonthlyAmount}
+              installments={installments} 
+              setInstallments={setInstallments} 
+              payDay={payDay} 
+              setPayDay={setPayDay} 
+              note={note} 
+              setNote={setNote} 
+              handleAddLoan={async (e) => {
+                e.preventDefault();
+                if (!title || !monthlyAmount || !installments) return;
+                
+                const pAmt = Number(principalAmount) || 0;
+                const mAmt = Number(monthlyAmount);
+                const inst = Number(installments);
+                const totalRepay = mAmt * inst; 
 
-      await addDoc(collection(db, "loans"), {
-        title,
-        principalAmount: pAmt,
-        monthlyAmount: mAmt,
-        totalAmount: totalRepay,
-        installments: inst,
-        paidInstallments: 0,
-        payDay: payDay ? Number(payDay) : 1,
-        note: note || '',
-        userId: user.uid,
-        createdAt: serverTimestamp()
-      });
+                await addDoc(collection(db, "loans"), {
+                  title,
+                  principalAmount: pAmt,
+                  monthlyAmount: mAmt,
+                  totalAmount: totalRepay,
+                  installments: inst,
+                  paidInstallments: 0,
+                  payDay: payDay ? Number(payDay) : 1,
+                  note: note || '',
+                  userId: user.uid,
+                  createdAt: serverTimestamp()
+                });
 
-      setTitle(''); setPrincipalAmount(''); setMonthlyAmount(''); setInstallments(''); setPayDay(''); setNote('');
-      setShowAddLoanModal(false);
-    }} 
-  />
+                setTitle(''); 
+                setPrincipalAmount(''); 
+                setMonthlyAmount(''); 
+                setInstallments(''); 
+                setPayDay(''); 
+                setNote('');
+                setShowAddLoanModal(false);
+              }} 
+            />
           </div>
         )}
 
@@ -268,7 +323,6 @@ export default function App() {
 
         {activeTab === 'profile' && (
           <div className="p-4 pb-24 space-y-4">
-            {/* کامپوننت تنظیمات نوتیفیکیشن */}
             <NotificationManager />
 
             {!familySession ? (
@@ -313,6 +367,13 @@ export default function App() {
         {activeTab === 'quit_smoking' && (
           <div className="p-4 pb-24">
             <QuitSmokingView onBack={handleBackFromFeature} />
+          </div>
+        )}
+
+        {/* این بخش جدید برای کالری‌شمار اضافه شد */}
+        {activeTab === 'calorie_tracker' && (
+          <div className="p-4 pb-24">
+            <CalorieTracker onBack={handleBackFromFeature} />
           </div>
         )}
 
@@ -434,6 +495,97 @@ export default function App() {
 
       <InstallPWA />
 
+      {/* ==================== بخش مخفی: ورود کد ایستر اگ ==================== */}
+      <div className="pb-24 px-4">
+        <div className="flex flex-col items-center justify-center">
+          
+          {!showSecretInput && (
+            <button 
+              onClick={() => setShowSecretInput(true)}
+              className="text-[10px] text-slate-700 hover:text-slate-400 transition flex items-center gap-1 bg-[#111726] border border-[#1d283d] px-3 py-1.5 rounded-full mt-2"
+            >
+              <Key size={12} />
+              <span>دسترسی مخفی</span>
+            </button>
+          )}
+
+          {showSecretInput && (
+            <div className="bg-[#131927] border border-[#1f293d] p-3 rounded-2xl flex items-center gap-2 mt-2 w-full max-w-[280px] shadow-lg animate-in fade-in zoom-in-95 duration-200">
+              <input 
+                type="text" 
+                placeholder="کد مخفی را وارد کنید..." 
+                value={secretInputCode}
+                onChange={e => setSecretInputCode(e.target.value)}
+                className="flex-1 bg-[#182032] border border-[#232f48] focus:border-blue-500 px-3 py-2 rounded-xl text-xs text-white outline-none"
+                onKeyDown={e => e.key === 'Enter' && handleSecretCodeSubmit(secretInputCode)}
+              />
+              <button 
+                onClick={() => handleSecretCodeSubmit(secretInputCode)}
+                className="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95"
+              >
+                رفت
+              </button>
+              <button 
+                onClick={() => { setShowSecretInput(false); setSecretInputCode(''); }}
+                className="text-slate-500 hover:text-white p-1.5 rounded-lg bg-[#182032] transition"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ==================== دراور نمایش کد کامل (full) ==================== */}
+      {showFullCodeDrawer && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end justify-center">
+          <div className="absolute inset-0" onClick={() => setShowFullCodeDrawer(false)} />
+          <div className="bg-[#131927] border-t border-[#232f48] w-full max-w-md rounded-t-3xl p-5 space-y-4 shadow-2xl relative z-10 animate-in slide-in-from-bottom duration-300 max-h-[80vh] flex flex-col">
+            
+            <div className="w-10 h-1 bg-slate-700 rounded-full mx-auto -mt-1 mb-1" />
+            
+            <div className="flex items-center justify-between border-b border-[#1f293d] pb-3">
+              <div className="flex items-center gap-2">
+                <Key className="text-blue-400" size={18} />
+                <h3 className="text-sm font-bold text-white">لیست کدهای مخفی</h3>
+              </div>
+              <button 
+                onClick={() => setShowFullCodeDrawer(false)}
+                className="text-slate-400 hover:text-white p-1.5 rounded-xl bg-[#182032]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-300">
+              <div className="bg-[#182032] border border-[#232f48] p-3 rounded-xl flex justify-between items-center">
+                <span>کد فعال‌سازی کالری‌شمار</span>
+                <span className="font-mono font-bold text-blue-400">fat burning</span>
+              </div>
+              <div className="bg-[#182032] border border-[#232f48] p-3 rounded-xl flex justify-between items-center">
+                <span>نمایش لیست کامل کدها (همین صفحه)</span>
+                <span className="font-mono font-bold text-blue-400">full</span>
+              </div>
+              
+              {activeSecretFeatures.includes('calorie_tracker') && (
+                <div className="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl text-emerald-400 flex items-center gap-2">
+                  <CheckCircle2 size={14} />
+                  <span>ویژگی کالری‌شمار در حال حاضر فعال است! 🔥</span>
+                </div>
+              )}
+            </div>
+
+            <button 
+              onClick={() => setShowFullCodeDrawer(false)}
+              className="w-full bg-[#182032] hover:bg-[#232f48] text-slate-200 font-bold py-3 rounded-xl text-xs transition mt-2"
+            >
+              بستن
+            </button>
+
+          </div>
+        </div>
+      )}
+
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
@@ -520,11 +672,11 @@ function DashboardView({ balance, totalAssets, transactions, onOpenModal, setAct
               return (
                 <div key={tx.id} className="bg-[#182032] border border-[#232f48] p-3.5 rounded-2xl flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${(
                       isIncome 
                         ? 'bg-[#122c27] border border-[#18473c] text-[#34d399]' 
                         : 'bg-[#2b1724] border border-[#4a1d2e] text-[#f87171]'
-                    }`}>
+                    )}`}>
                       {isIncome ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}
                     </div>
                     <div>
