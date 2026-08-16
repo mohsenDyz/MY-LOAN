@@ -5,7 +5,7 @@ import LoanCalculator from './components/LoanCalculator';
 import Transactions from './components/Transactions';
 import FamilySetup from './components/FamilySetup';
 import NotificationManager from './components/NotificationManager';
-import CalorieTracker from './components/CalorieTracker'; // ایمپورت اضافه شد
+import CalorieTracker from './components/CalorieTracker';
 
 import { 
   auth, db, googleProvider, signInWithPopup, 
@@ -27,7 +27,10 @@ import AddLoanForm from './components/AddLoanForm';
 import LoanList from './components/LoanList';
 import { numberToPersianWords } from './utils/numberToWords';
 import InstallPWA from './components/InstallPWA';
-import { ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight, Users, LogOut, Key, X, CheckCircle2 } from 'lucide-react';
+import { 
+  ShoppingCart, TrendingUp, Plus, ChevronDown, ArrowDownRight, ArrowUpRight, 
+  Users, LogOut, Key, X, CheckCircle2, List 
+} from 'lucide-react';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -47,11 +50,22 @@ export default function App() {
   // وضعیت نشست گروه خانواده
   const [familySession, setFamilySession] = useState(null);
 
+  // ==================== Stateهای اصلی مودال تراکنش ====================
   const [showTxModal, setShowTxModal] = useState(false);
   const [txType, setTxType] = useState('expense');
   const [txAmount, setTxAmount] = useState('');
   const [txCategory, setTxCategory] = useState('خوراک');
   const [txTitle, setTxTitle] = useState('');
+
+  // ==================== Stateهای جدید برای حالت Single/Multi ====================
+  const [initialTxMode, setInitialTxMode] = useState('single'); // 'single' | 'multi'
+
+  // تابع باز کردن مودال با حالت مشخص
+  const handleOpenAddModal = (mode = 'single') => {
+    setInitialTxMode(mode);
+    setShowTxModal(true);
+  };
+  // ===========================================================================
 
   // ==================== متغیرهای فرم وام ====================
   const [title, setTitle] = useState('');
@@ -87,14 +101,11 @@ export default function App() {
         setActiveSecretFeatures(updated);
         localStorage.setItem('secret_features', JSON.stringify(updated));
         
-        // تغییر مهم: کاربر را مستقیم به تب کالری‌شمار ببریم
         setActiveTab('calorie_tracker');
-        
-        alert('بخش کالری‌شمار با موفقیت فعال شد! به صفحه کالری‌شمار هدایت شدید. 🔥');
+        alert('بخش کالری‌شمار با موفقیت فعال شد! 🔥');
         setSecretInputCode('');
         setShowSecretInput(false);
       } else {
-        // اگر قبلاً فعال شده، فقط کاربر را به صفحه‌اش ببریم
         setActiveTab('calorie_tracker');
         setSecretInputCode('');
         setShowSecretInput(false);
@@ -231,7 +242,7 @@ export default function App() {
             balance={balance}
             totalAssets={totalAssets}
             transactions={transactions}
-            onOpenModal={() => setShowTxModal(true)}
+            onOpenModal={() => handleOpenAddModal('single')} // <-- استفاده از تابع جدید
             setActiveTab={setActiveTab}
           />
         )}
@@ -370,7 +381,6 @@ export default function App() {
           </div>
         )}
 
-        {/* این بخش جدید برای کالری‌شمار اضافه شد */}
         {activeTab === 'calorie_tracker' && (
           <div className="p-4 pb-24">
             <CalorieTracker onBack={handleBackFromFeature} />
@@ -390,19 +400,34 @@ export default function App() {
         )}
       </main>
 
-      {/* مدال ثبت تراکنش جدید */}
+      {/* ==================== مدال ثبت تراکنش جدید ==================== */}
       {showTxModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
           <div className="bg-[#131927] border border-[#1f293d] p-6 rounded-t-[32px] sm:rounded-3xl max-w-md w-full space-y-5 shadow-2xl">
             
             <div className="flex items-center justify-between border-b border-[#1f293d] pb-4">
-              <h3 className="font-bold text-slate-100 text-base">ثبت تراکنش جدید</h3>
-              <button 
-                onClick={() => setShowTxModal(false)}
-                className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-[#182032]"
-              >
-                انصراف
-              </button>
+              <h3 className="font-bold text-slate-100 text-base">
+                {initialTxMode === 'multi' ? 'ثبت فاکتور / چند کالا' : 'ثبت تراکنش جدید'}
+              </h3>
+              <div className="flex items-center gap-2">
+                {/* اگر حالت single است، یک دکمه برای رفتن به حالت multi نشان بده */}
+                {initialTxMode === 'single' && (
+                  <button 
+                    type="button"
+                    onClick={() => handleOpenAddModal('multi')}
+                    className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20 transition"
+                  >
+                    <List size={14} />
+                    <span>حالت فاکتور</span>
+                  </button>
+                )}
+                <button 
+                  onClick={() => setShowTxModal(false)}
+                  className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-[#182032]"
+                >
+                  انصراف
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleAddTransaction} className="space-y-4">
@@ -479,6 +504,14 @@ export default function App() {
                   </select>
                 </div>
               </div>
+
+              {/* اگر حالت فاکتور (Multi) باشد، یک نکته نمایش داده می‌شود */}
+              {initialTxMode === 'multi' && (
+                <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[11px] text-blue-300 text-right">
+                  💡 در حالت فاکتور، شما می‌توانید چندین کالا را با هم ثبت کنید. 
+                  (برای فعال‌سازی کامل این قابلیت، باید کامپوننت <code>TransactionsModal</code> را بسازید).
+                </div>
+              )}
 
               <div className="pt-3">
                 <button 
@@ -691,11 +724,11 @@ function DashboardView({ balance, totalAssets, transactions, onOpenModal, setAct
                     </div>
                   </div>
                   
-                  <div className={`px-3 py-1.5 rounded-xl border ${
+                  <div className={`px-3 py-1.5 rounded-xl border ${(
                     isIncome
                       ? 'bg-[#0e352b] border-[#145242] text-[#34d399]'
                       : 'bg-[#3b1825] border-[#5c2032] text-[#f87171]'
-                  }`}>
+                  )}`}>
                     <span className="text-xs font-bold" dir="ltr">
                       {isIncome ? '+' : '-'}{amountValue.toLocaleString('fa-IR')} تومان
                     </span>

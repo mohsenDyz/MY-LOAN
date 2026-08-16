@@ -263,7 +263,7 @@ export default function CalorieTracker({ onBack }) {
                 <label className="block text-[11px] text-slate-400 mb-1.5">تعداد / مقدار ({selectedFood.unit})</label>
                 <input 
                   type="number"
-                  step="0.5"
+                  step="any"
                   min="0.1"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
