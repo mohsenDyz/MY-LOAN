@@ -1,2 +1,327 @@
 @import "tailwindcss";
 @source "./src/**/*.{js,ts,jsx,tsx}";
+
+/* ==========================================================================
+   Material 3 Expressive (M3E) Design Tokens — Tonal Color, Shape & Motion
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface Tonal Ladder (Expressive Deep Slate-Sapphire) */
+  --md-sys-color-background: #0b111a;
+  --md-sys-color-surface: #0b111a;
+  --md-sys-color-surface-dim: #080d14;
+  --md-sys-color-surface-bright: #253143;
+  --md-sys-color-surface-container-lowest: #060a10;
+  --md-sys-color-surface-container-low: #111926;
+  --md-sys-color-surface-container: #162030;
+  --md-sys-color-surface-container-high: #1e2a3e;
+  --md-sys-color-surface-container-highest: #27364e;
+
+  --md-sys-color-on-surface: #e6eefc;
+  --md-sys-color-on-surface-variant: #9aa9c2;
+  --md-sys-color-outline: #667794;
+  --md-sys-color-outline-variant: #29384f;
+
+  /* Primary: Expressive Vibrant Cobalt / Sky */
+  --md-sys-color-primary: #8cc4ff;
+  --md-sys-color-on-primary: #00315d;
+  --md-sys-color-primary-container: #004986;
+  --md-sys-color-on-primary-container: #d7eaff;
+
+  /* Secondary: Expressive Fresh Mint / Emerald (Income & Savings) */
+  --md-sys-color-secondary: #5de2b8;
+  --md-sys-color-on-secondary: #003829;
+  --md-sys-color-secondary-container: #00523d;
+  --md-sys-color-on-secondary-container: #baf8e1;
+
+  /* Tertiary: Expressive Warm Apricot / Amber (Highlights & Invoices) */
+  --md-sys-color-tertiary: #ffb870;
+  --md-sys-color-on-tertiary: #4b2700;
+  --md-sys-color-tertiary-container: #6d3c00;
+  --md-sys-color-on-tertiary-container: #ffdcbe;
+
+  /* Error: Expressive Coral-Rose (Expenses & Warnings) */
+  --md-sys-color-error: #ff8e9c;
+  --md-sys-color-on-error: #5e091b;
+  --md-sys-color-error-container: #821b30;
+  --md-sys-color-on-error-container: #ffd9de;
+
+  /* Inverse */
+  --md-sys-color-inverse-surface: #e6eefc;
+  --md-sys-color-inverse-on-surface: #172131;
+  --md-sys-color-inverse-primary: #0d5ed6;
+
+  /* Scrim & Elevation */
+  --md-sys-scrim: rgba(4, 8, 15, 0.72);
+  --md-sys-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --md-sys-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --md-sys-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surface Tonal Ladder (Expressive Crisp Porcelain-Sky) */
+  --md-sys-color-background: #f3f7fd;
+  --md-sys-color-surface: #f3f7fd;
+  --md-sys-color-surface-dim: #d6e0ee;
+  --md-sys-color-surface-bright: #fcfdff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #ebf1fa;
+  --md-sys-color-surface-container: #e3ebf6;
+  --md-sys-color-surface-container-high: #dae4f2;
+  --md-sys-color-surface-container-highest: #cfdced;
+
+  --md-sys-color-on-surface: #101a28;
+  --md-sys-color-on-surface-variant: #46556e;
+  --md-sys-color-outline: #73839c;
+  --md-sys-color-outline-variant: #c4d1e4;
+
+  /* Primary */
+  --md-sys-color-primary: #0b5bd3;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d4e4ff;
+  --md-sys-color-on-primary-container: #001c3c;
+
+  /* Secondary */
+  --md-sys-color-secondary: #006c53;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #a6f5d9;
+  --md-sys-color-on-secondary-container: #002117;
+
+  /* Tertiary */
+  --md-sys-color-tertiary: #a64d00;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdfc2;
+  --md-sys-color-on-tertiary-container: #351600;
+
+  /* Error */
+  --md-sys-color-error: #c6223c;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffd9de;
+  --md-sys-color-on-error-container: #40000d;
+
+  /* Inverse */
+  --md-sys-color-inverse-surface: #1b2535;
+  --md-sys-color-inverse-on-surface: #ecf2fa;
+  --md-sys-color-inverse-primary: #8cc4ff;
+
+  /* Scrim & Elevation */
+  --md-sys-scrim: rgba(16, 26, 40, 0.44);
+  --md-sys-shadow-sm: 0 2px 10px rgba(16, 32, 64, 0.06);
+  --md-sys-shadow-md: 0 10px 28px rgba(16, 32, 64, 0.1);
+  --md-sys-shadow-lg: 0 18px 44px rgba(16, 32, 64, 0.14);
+}
+
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-m3-bg: var(--md-sys-color-background);
+  --color-m3-surface: var(--md-sys-color-surface);
+  --color-m3-surface-dim: var(--md-sys-color-surface-dim);
+  --color-m3-surface-bright: var(--md-sys-color-surface-bright);
+  --color-m3-surface-lowest: var(--md-sys-color-surface-container-lowest);
+  --color-m3-surface-low: var(--md-sys-color-surface-container-low);
+  --color-m3-surface-container: var(--md-sys-color-surface-container);
+  --color-m3-surface-high: var(--md-sys-color-surface-container-high);
+  --color-m3-surface-highest: var(--md-sys-color-surface-container-highest);
+
+  --color-m3-on-surface: var(--md-sys-color-on-surface);
+  --color-m3-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --color-m3-outline: var(--md-sys-color-outline);
+  --color-m3-outline-variant: var(--md-sys-color-outline-variant);
+
+  --color-m3-primary: var(--md-sys-color-primary);
+  --color-m3-on-primary: var(--md-sys-color-on-primary);
+  --color-m3-primary-container: var(--md-sys-color-primary-container);
+  --color-m3-on-primary-container: var(--md-sys-color-on-primary-container);
+
+  --color-m3-secondary: var(--md-sys-color-secondary);
+  --color-m3-on-secondary: var(--md-sys-color-on-secondary);
+  --color-m3-secondary-container: var(--md-sys-color-secondary-container);
+  --color-m3-on-secondary-container: var(--md-sys-color-on-secondary-container);
+
+  --color-m3-tertiary: var(--md-sys-color-tertiary);
+  --color-m3-on-tertiary: var(--md-sys-color-on-tertiary);
+  --color-m3-tertiary-container: var(--md-sys-color-tertiary-container);
+  --color-m3-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+
+  --color-m3-error: var(--md-sys-color-error);
+  --color-m3-on-error: var(--md-sys-color-on-error);
+  --color-m3-error-container: var(--md-sys-color-error-container);
+  --color-m3-on-error-container: var(--md-sys-color-on-error-container);
+
+  --color-m3-inverse-surface: var(--md-sys-color-inverse-surface);
+  --color-m3-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
+}
+
+/* Base typography & smooth tonal transitions */
+@layer base {
+  html {
+    font-family: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1),
+      color 280ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Utility classes for M3 Expressive details */
+.m3-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.m3-display {
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.m3-headline {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+/* Signature M3 Expressive Shape Morphing on press */
+.m3-morph-pill {
+  border-radius: 9999px;
+  transition:
+    border-radius 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.m3-morph-pill:active:not(:disabled) {
+  border-radius: 14px;
+  transform: scale(0.97);
+}
+
+.m3-morph-squircle {
+  border-radius: 24px;
+  transition:
+    border-radius 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease;
+}
+
+.m3-morph-squircle:active:not(:disabled) {
+  border-radius: 14px;
+  transform: scale(0.98);
+}
+
+/* Signature M3 Expressive Grouped List Items (Android 16 style) */
+.m3-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m3-list-item {
+  border-radius: 8px;
+  transition:
+    border-radius 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.m3-list-group > .m3-list-item:first-child {
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+}
+
+.m3-list-group > .m3-list-item:last-child {
+  border-bottom-left-radius: 26px;
+  border-bottom-right-radius: 26px;
+}
+
+.m3-list-group > .m3-list-item:only-child {
+  border-radius: 26px;
+}
+
+.m3-list-item-interactive:active {
+  border-radius: 20px !important;
+  transform: scale(0.988);
+}
+
+/* M3 Expressive Tonal Field */
+.m3-field {
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  border: 2px solid transparent;
+  border-radius: 20px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    border-radius 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.m3-field::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 0.72;
+}
+
+.m3-field:focus {
+  border-color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-surface-container-high);
+  border-radius: 16px;
+}
+
+/* Subtle organic ambient wash behind hero headers */
+.m3-hero-surface {
+  background: radial-gradient(
+      110% 90% at 85% 0%,
+      color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 80% at 10% 100%,
+      color-mix(in srgb, var(--md-sys-color-secondary) 12%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--md-sys-color-surface-container);
+}
+
+/* Hide all scrollbars completely across viewport and inner containers */
+*,
+*::before,
+*::after,
+html,
+body,
+.no-scrollbar,
+.custom-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

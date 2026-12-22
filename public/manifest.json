@@ -4,8 +4,8 @@
   "description": "مدیریت مالی ",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#131927",
-  "theme_color": "#131927",
+  "background_color": "#0B111A",
+  "theme_color": "#0B111A",
   "icons": [
     {
       "src": "/pwa-192x192.png",

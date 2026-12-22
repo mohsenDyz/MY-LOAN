@@ -1,131 +1,143 @@
 import React from 'react';
-import { CreditCard, Calendar, DollarSign, Clock, FileText, X } from 'lucide-react';
 import { numberToPersianWords } from '../utils/numberToWords';
+import { ExpressiveButton, ExpressiveSheet } from './m3/ExpressiveUI';
 
 export default function AddLoanForm({
   isOpen,
   onClose,
-  title, setTitle,
-  principalAmount, setPrincipalAmount, // اصل وام دریافتی
-  monthlyAmount, setMonthlyAmount,     // مبلغ دقیق هر قسط
-  installments, setInstallments,       // تعداد اقساط
-  payDay, setPayDay,                   // روز سررسید (مثلاً ۱۵ام)
-  note, setNote,
-  handleAddLoan
+  title,
+  setTitle,
+  principalAmount,
+  setPrincipalAmount,
+  monthlyAmount,
+  setMonthlyAmount,
+  installments,
+  setInstallments,
+  payDay,
+  setPayDay,
+  note,
+  setNote,
+  handleAddLoan,
 }) {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-[#131927] border border-[#1f293d] p-6 rounded-t-[32px] sm:rounded-3xl max-w-md w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-        
-        <div className="flex items-center justify-between border-b border-[#1f293d] pb-3">
-          <h3 className="font-bold text-slate-100 text-sm">ثبت وام جدید</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg bg-[#182032]">
-            <X size={18} />
-          </button>
+    <ExpressiveSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="ثبت وام جدید"
+      subtitle="مشخصات وام و اقساط را وارد کنید"
+    >
+      <form onSubmit={handleAddLoan} className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+            عنوان وام
+          </label>
+          <input
+            type="text"
+            placeholder="مثلاً: وام بانک ملی، وام ازدواج"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="m3-field w-full p-3.5 text-sm"
+            required
+          />
         </div>
 
-        <form onSubmit={handleAddLoan} className="space-y-3.5">
-          {/* عنوان وام */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1 text-right">عنوان وام</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: وام بانک ملی، وام ازدواج" 
-              value={title} 
-              onChange={e => setTitle(e.target.value)} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white outline-none" 
-              required 
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+            اصل مبلغ دریافتی (تومان)
+          </label>
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="مثلاً: ۱۰۰,۰۰۰,۰۰۰"
+            value={principalAmount}
+            onChange={(e) =>
+              setPrincipalAmount(e.target.value.replace(/[^0-9]/g, ''))
+            }
+            className="m3-field w-full p-3.5 text-sm text-left m3-num font-bold"
+            dir="ltr"
+            required
+          />
+          {principalAmount && (
+            <p className="text-[11px] font-bold text-m3-primary mt-1.5 pr-1">
+              {numberToPersianWords(Number(principalAmount))} تومان
+            </p>
+          )}
+        </div>
 
-          {/* اصل مبلغ دریافتی */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1 text-right">اصل مبلغ دریافتی (تومان)</label>
-            <input 
-              type="text" 
-              inputMode="numeric"
-              placeholder="مثلاً: ۱۰۰,۰۰۰,۰۰۰" 
-              value={principalAmount} 
-              onChange={e => setPrincipalAmount(e.target.value.replace(/[^0-9]/g, ''))} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white text-left font-mono outline-none" 
-              dir="ltr"
-              required 
-            />
-          </div>
-
-          {/* مبلغ دقیق هر قسط */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1 text-right">مبلغ دقیق هر قسط (تومان)</label>
-            <input 
-              type="text" 
-              inputMode="numeric"
-              placeholder="مثلاً: ۴,۲۰۰,۰۰۰" 
-              value={monthlyAmount} 
-              onChange={e => setMonthlyAmount(e.target.value.replace(/[^0-9]/g, ''))} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white text-left font-mono outline-none" 
-              dir="ltr"
-              required 
-            />
-            {monthlyAmount && (
-              <p className="text-[10px] text-blue-400 mt-1 text-right">
-                {numberToPersianWords(Number(monthlyAmount))} تومان
-              </p>
-            )}
-          </div>
-
-          {/* تعداد اقساط + روز سررسید */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 text-right">تعداد اقساط (ماه)</label>
-              <input 
-                type="number" 
-                placeholder="۳۶" 
-                value={installments} 
-                onChange={e => setInstallments(e.target.value)} 
-                className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white text-center font-mono outline-none" 
-                required 
-              />
+        <div>
+          <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+            مبلغ دقیق هر قسط (تومان)
+          </label>
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="مثلاً: ۴,۲۰۰,۰۰۰"
+            value={monthlyAmount}
+            onChange={(e) =>
+              setMonthlyAmount(e.target.value.replace(/[^0-9]/g, ''))
+            }
+            className="m3-field w-full p-3.5 text-sm text-left m3-num font-bold"
+            dir="ltr"
+            required
+          />
+          {monthlyAmount && (
+            <div className="mt-2 px-3.5 py-2 rounded-[16px] bg-m3-primary-container/55 text-m3-on-primary-container text-[11px] font-bold">
+              {numberToPersianWords(Number(monthlyAmount))} تومان
             </div>
+          )}
+        </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 text-right">روز سررسید هر ماه</label>
-              <input 
-                type="number" 
-                min="1" 
-                max="31" 
-                placeholder="مثلاً ۵ یا ۱۵" 
-                value={payDay} 
-                onChange={e => setPayDay(e.target.value)} 
-                className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white text-center font-mono outline-none" 
-                required 
-              />
-            </div>
-          </div>
-
-          {/* یادداشت */}
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1 text-right">توضیحات / یادداشت (اختیاری)</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: ضامن علی..." 
-              value={note} 
-              onChange={e => setNote(e.target.value)} 
-              className="w-full bg-[#182032] border border-[#232f48] focus:border-blue-500 p-3 rounded-2xl text-xs text-white outline-none" 
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              تعداد اقساط (ماه)
+            </label>
+            <input
+              type="number"
+              placeholder="۳۶"
+              value={installments}
+              onChange={(e) => setInstallments(e.target.value)}
+              className="m3-field w-full p-3.5 text-sm text-center m3-num font-bold"
+              required
             />
           </div>
 
-          <div className="pt-2">
-            <button 
-              type="submit" 
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs py-3.5 rounded-2xl font-bold transition shadow-lg shadow-blue-600/20"
-            >
-              ذخیره وام
-            </button>
+          <div>
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              روز سررسید هر ماه
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="31"
+              placeholder="مثلاً ۱۵"
+              value={payDay}
+              onChange={(e) => setPayDay(e.target.value)}
+              className="m3-field w-full p-3.5 text-sm text-center m3-num font-bold"
+              required
+            />
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+            توضیحات / یادداشت (اختیاری)
+          </label>
+          <input
+            type="text"
+            placeholder="مثلاً: ضامن علی..."
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="m3-field w-full p-3.5 text-sm"
+          />
+        </div>
+
+        <div className="pt-2">
+          <ExpressiveButton type="submit" variant="filled" size="lg" className="w-full">
+            ذخیره وام
+          </ExpressiveButton>
+        </div>
+      </form>
+    </ExpressiveSheet>
   );
 }

@@ -1,4 +1,6 @@
 import React from 'react';
+import { PiggyBank } from 'lucide-react';
+import { ExpressiveProgressBar, ExpressiveShapeBadge } from './m3/ExpressiveUI';
 
 export function SharedVaultCard({ vault }) {
   if (!vault) return null;
@@ -8,37 +10,36 @@ export function SharedVaultCard({ vault }) {
   const pct = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
 
   return (
-    <div className="p-4 bg-white dark:bg-[#1E1E20] rounded-[20px] border border-gray-200/80 dark:border-[#444746] space-y-2.5 shadow-xs transition-colors dir-rtl">
-      {/* Title & Amount Header */}
-      <div className="flex justify-between items-center text-xs">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-base text-blue-600 dark:text-[#A8C7FA]">
-            {vault.icon || 'savings'}
+    <div
+      className="p-4 bg-m3-surface-container rounded-[28px] border border-m3-outline-variant/30 space-y-3 shadow-[var(--md-sys-shadow-sm)]"
+      dir="rtl"
+    >
+      <div className="flex justify-between items-center text-xs gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ExpressiveShapeBadge shape="clover" tone="primary" size={38}>
+            <PiggyBank size={17} />
+          </ExpressiveShapeBadge>
+          <span className="font-extrabold text-m3-on-surface truncate">
+            {vault.title}
           </span>
-          <span className="font-bold text-gray-800 dark:text-[#E3E2E6]">{vault.title}</span>
         </div>
-        
-        <div className="text-left">
-          <span className="font-bold text-gray-900 dark:text-white">
+
+        <div className="text-left shrink-0 m3-num">
+          <span className="font-black text-m3-on-surface">
             {current.toLocaleString('fa-IR')}
           </span>
-          <span className="text-[10px] text-gray-500 dark:text-gray-400 mr-1">تومان</span>
+          <span className="text-[10px] text-m3-on-surface-variant mr-1">تومان</span>
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full bg-gray-100 dark:bg-[#282A2C] rounded-full h-2 overflow-hidden">
-        <div 
-          className="bg-[#0B57D0] dark:bg-[#A8C7FA] h-full rounded-full transition-all duration-500 ease-out" 
-          style={{ width: `${pct}%` }} 
-        />
-      </div>
+      <ExpressiveProgressBar value={pct} tone="primary" height={10} />
 
-      {/* Target & Percentage Footer */}
       {target > 0 && (
-        <div className="flex justify-between items-center text-[10px] text-gray-500 dark:text-[#C4C7C5]">
+        <div className="flex justify-between items-center text-[11px] text-m3-on-surface-variant m3-num">
           <span>هدف: {target.toLocaleString('fa-IR')} تومان</span>
-          <span className="font-mono font-bold text-blue-600 dark:text-[#A8C7FA]">{pct}%</span>
+          <span className="font-extrabold text-m3-primary">
+            {pct.toLocaleString('fa-IR')}٪
+          </span>
         </div>
       )}
     </div>

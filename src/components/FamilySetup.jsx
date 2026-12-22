@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
 import { supabase } from '../supabaseClient';
-import { Users, PlusCircle, LogIn, Copy, CheckCircle2, ArrowRight } from 'lucide-react';
+import {
+  Users,
+  PlusCircle,
+  LogIn,
+  Copy,
+  CheckCircle2,
+  ArrowRight,
+  Check,
+} from 'lucide-react';
+import { ExpressiveButton, ExpressiveShapeBadge } from './m3/ExpressiveUI';
 
 export default function FamilySetup({ onFamilyConnected }) {
-  const [mode, setMode] = useState('choose'); // 'choose' | 'create' | 'join'
+  const [mode, setMode] = useState('choose');
   const [familyName, setFamilyName] = useState('');
   const [memberName, setMemberName] = useState('');
   const [inviteCodeInput, setInviteCodeInput] = useState('');
@@ -12,7 +21,6 @@ export default function FamilySetup({ onFamilyConnected }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // تولید کد ۶ رقمی یکتا
   const generateInviteCode = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
@@ -22,7 +30,6 @@ export default function FamilySetup({ onFamilyConnected }) {
     return code;
   };
 
-  // ۱. ایجاد خانواده جدید در Supabase
   const handleCreateFamily = async (e) => {
     e.preventDefault();
     if (!familyName.trim() || !memberName.trim()) {
@@ -36,7 +43,6 @@ export default function FamilySetup({ onFamilyConnected }) {
     try {
       const inviteCode = generateInviteCode();
 
-      // ساخت رکورد خانواده
       const { data: familyData, error: familyError } = await supabase
         .from('families')
         .insert([{ name: familyName.trim(), invite_code: inviteCode }])
@@ -45,7 +51,6 @@ export default function FamilySetup({ onFamilyConnected }) {
 
       if (familyError) throw familyError;
 
-      // اضافه کردن کاربر به عنوان عضو/مدیر خانواده
       const { data: memberData, error: memberError } = await supabase
         .from('family_members')
         .insert([{ family_id: familyData.id, user_name: memberName.trim() }])
@@ -54,7 +59,6 @@ export default function FamilySetup({ onFamilyConnected }) {
 
       if (memberError) throw memberError;
 
-      // ثبت دسته‌بندی‌های پیش‌فرض برای این خانواده جدید
       const defaultCats = [
         { family_id: familyData.id, name: 'خوراکی و سوپرمارکت', type: 'expense' },
         { family_id: familyData.id, name: 'اجاره و مسکن', type: 'expense' },
@@ -80,7 +84,6 @@ export default function FamilySetup({ onFamilyConnected }) {
     }
   };
 
-  // ۲. پیوستن به خانواده موجود با کد دعوت
   const handleJoinFamily = async (e) => {
     e.preventDefault();
     if (!inviteCodeInput.trim() || !memberName.trim()) {
@@ -94,7 +97,6 @@ export default function FamilySetup({ onFamilyConnected }) {
     try {
       const code = inviteCodeInput.trim().toUpperCase();
 
-      // پیدا کردن خانواده با کد دعوت
       const { data: familyData, error: familyError } = await supabase
         .from('families')
         .select('*')
@@ -105,7 +107,6 @@ export default function FamilySetup({ onFamilyConnected }) {
         throw new Error('خانواده‌ای با این کد دعوت یافت نشد.');
       }
 
-      // ثبت کاربر جدید در این خانواده
       const { data: memberData, error: memberError } = await supabase
         .from('family_members')
         .insert([{ family_id: familyData.id, user_name: memberName.trim() }])
@@ -140,163 +141,204 @@ export default function FamilySetup({ onFamilyConnected }) {
   };
 
   return (
-    <div className="bg-[#131927] border border-[#1f293d] p-5 rounded-3xl space-y-4 max-w-md mx-auto text-white">
-      
-      {/* هدر */}
-      <div className="flex items-center justify-between border-b border-[#1f293d] pb-3">
-        <div className="flex items-center gap-2">
-          <Users className="text-blue-400" size={20} />
-          <h3 className="text-sm font-bold">اتصال اعضای خانواده</h3>
+    <div className="bg-m3-surface-container border border-m3-outline-variant/30 p-5 rounded-[30px] space-y-4 text-right">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-m3-outline-variant/40">
+        <div className="flex items-center gap-3">
+          <ExpressiveShapeBadge shape="clover" tone="primary" size={40}>
+            <Users size={18} />
+          </ExpressiveShapeBadge>
+          <div>
+            <h3 className="text-sm font-extrabold text-m3-on-surface">
+              اتصال اعضای خانواده
+            </h3>
+            <p className="text-[11px] text-m3-on-surface-variant">
+              همگام‌سازی دخل و خرج گروهی
+            </p>
+          </div>
         </div>
+
         {mode !== 'choose' && !createdFamily && (
-          <button 
-            onClick={() => { setMode('choose'); setErrorMsg(''); }}
-            className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+          <ExpressiveButton
+            variant="surface"
+            size="xs"
+            onClick={() => {
+              setMode('choose');
+              setErrorMsg('');
+            }}
           >
             <span>بازگشت</span>
-            <ArrowRight size={14} />
-          </button>
+            <ArrowRight size={13} />
+          </ExpressiveButton>
         )}
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs">
+        <div className="p-3.5 bg-m3-error-container text-m3-on-error-container rounded-[20px] text-xs font-bold">
           {errorMsg}
         </div>
       )}
 
-      {/* حالت انتخاب اولیه */}
       {mode === 'choose' && (
-        <div className="space-y-3 pt-2">
-          <p className="text-xs text-slate-400 text-center leading-relaxed">
+        <div className="space-y-3 pt-1">
+          <p className="text-xs text-m3-on-surface-variant text-center leading-relaxed">
             برای اشتراک‌گذاری دخل و خرج و هماهنگی مالی با اعضای خانواده، یکی از گزینه‌ها را انتخاب کنید:
           </p>
 
-          <button
+          <ExpressiveButton
+            variant="filled"
+            size="md"
             onClick={() => setMode('create')}
-            className="w-full bg-blue-600 hover:bg-blue-500 py-3.5 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2"
+            className="w-full"
           >
-            <PlusCircle size={16} />
+            <PlusCircle size={17} />
             <span>ایجاد گروه خانواده جدید</span>
-          </button>
+          </ExpressiveButton>
 
-          <button
+          <ExpressiveButton
+            variant="secondary"
+            size="md"
             onClick={() => setMode('join')}
-            className="w-full bg-[#182032] hover:bg-[#232f48] border border-[#232f48] py-3.5 px-4 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 text-slate-200"
+            className="w-full"
           >
-            <LogIn size={16} className="text-emerald-400" />
+            <LogIn size={17} />
             <span>پیوستن به خانواده با کد دعوت</span>
-          </button>
+          </ExpressiveButton>
         </div>
       )}
 
-      {/* فرم ایجاد خانواده */}
       {mode === 'create' && !createdFamily && (
-        <form onSubmit={handleCreateFamily} className="space-y-3">
+        <form onSubmit={handleCreateFamily} className="space-y-3.5">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">نام شما در خانواده</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: علی (پدر)، مریم..." 
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              نام شما در خانواده
+            </label>
+            <input
+              type="text"
+              placeholder="مثلاً: علی (پدر)، مریم..."
               value={memberName}
-              onChange={e => setMemberName(e.target.value)}
-              className="w-full bg-[#182032] border border-[#232f48] p-3 rounded-xl text-xs text-white outline-none"
+              onChange={(e) => setMemberName(e.target.value)}
+              className="m3-field w-full p-3.5 text-xs"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">نام گروه خانواده</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: خانواده احمدی" 
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              نام گروه خانواده
+            </label>
+            <input
+              type="text"
+              placeholder="مثلاً: خانواده احمدی"
               value={familyName}
-              onChange={e => setFamilyName(e.target.value)}
-              className="w-full bg-[#182032] border border-[#232f48] p-3 rounded-xl text-xs text-white outline-none"
+              onChange={(e) => setFamilyName(e.target.value)}
+              className="m3-field w-full p-3.5 text-xs"
               required
             />
           </div>
 
-          <button 
-            type="submit" 
+          <ExpressiveButton
+            type="submit"
+            variant="filled"
+            size="md"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl text-xs font-bold transition mt-2 disabled:opacity-50"
+            className="w-full mt-1"
           >
             {loading ? 'در حال ثبت...' : 'ساخت خانواده و دریافت کد دعوت'}
-          </button>
+          </ExpressiveButton>
         </form>
       )}
 
-      {/* نمایش کد دعوت ساخته شده */}
       {createdFamily && (
         <div className="text-center space-y-4 py-2">
-          <div className="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
-            <CheckCircle2 size={24} />
-          </div>
+          <ExpressiveShapeBadge
+            shape="scallop"
+            tone="secondary"
+            size={56}
+            className="mx-auto"
+          >
+            <CheckCircle2 size={26} />
+          </ExpressiveShapeBadge>
 
           <div>
-            <h4 className="text-sm font-bold text-white">گروه «{createdFamily.familyName}» ساخته شد!</h4>
-            <p className="text-xs text-slate-400 mt-1">این کد دعوت را ارسال کنید تا سایر اعضا ملحق شوند:</p>
+            <h4 className="text-sm font-extrabold text-m3-on-surface">
+              گروه «{createdFamily.familyName}» ساخته شد!
+            </h4>
+            <p className="text-xs text-m3-on-surface-variant mt-1">
+              این کد دعوت را ارسال کنید تا سایر اعضا ملحق شوند:
+            </p>
           </div>
 
-          <div className="bg-[#182032] border border-dashed border-blue-500/40 p-4 rounded-2xl flex items-center justify-between">
-            <span className="text-xl font-mono font-bold text-blue-400 tracking-widest">{createdFamily.inviteCode}</span>
-            <button 
-              onClick={copyCode}
-              className="flex items-center gap-1 text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 px-3 py-1.5 rounded-xl border border-blue-500/30 transition"
+          <div className="bg-m3-surface-low p-4 rounded-[22px] flex items-center justify-between gap-2">
+            <span
+              className="text-xl font-mono font-black text-m3-primary tracking-widest flex-1 text-center"
+              dir="ltr"
             >
-              <Copy size={14} />
+              {createdFamily.inviteCode}
+            </span>
+            <ExpressiveButton
+              variant={copied ? 'secondary' : 'tonal'}
+              size="xs"
+              onClick={copyCode}
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
               <span>{copied ? 'کپی شد' : 'کپی'}</span>
-            </button>
+            </ExpressiveButton>
           </div>
 
-          <button 
+          <ExpressiveButton
+            variant="secondaryFilled"
+            size="md"
             onClick={() => onFamilyConnected(createdFamily)}
-            className="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-xs font-bold transition text-white"
+            className="w-full"
           >
             ورود به داشبورد خانواده
-          </button>
+          </ExpressiveButton>
         </div>
       )}
 
-      {/* فرم پیوستن با کد دعوت */}
       {mode === 'join' && (
-        <form onSubmit={handleJoinFamily} className="space-y-3">
+        <form onSubmit={handleJoinFamily} className="space-y-3.5">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">نام شما</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: سارا، رضا..." 
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              نام شما
+            </label>
+            <input
+              type="text"
+              placeholder="مثلاً: سارا، رضا..."
               value={memberName}
-              onChange={e => setMemberName(e.target.value)}
-              className="w-full bg-[#182032] border border-[#232f48] p-3 rounded-xl text-xs text-white outline-none"
+              onChange={(e) => setMemberName(e.target.value)}
+              className="m3-field w-full p-3.5 text-xs"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">کد دعوت ۶ رقمی خانواده</label>
-            <input 
-              type="text" 
-              placeholder="مثلاً: X7Y8Z9" 
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              کد دعوت ۶ رقمی خانواده
+            </label>
+            <input
+              type="text"
+              placeholder="مثلاً: X7Y8Z9"
               value={inviteCodeInput}
-              onChange={e => setInviteCodeInput(e.target.value)}
-              className="w-full bg-[#182032] border border-[#232f48] p-3 rounded-xl text-xs text-white uppercase font-mono tracking-widest text-center outline-none"
+              onChange={(e) => setInviteCodeInput(e.target.value)}
+              className="m3-field w-full p-3.5 text-sm uppercase font-mono font-black tracking-widest text-center"
+              dir="ltr"
               maxLength={6}
               required
             />
           </div>
 
-          <button 
-            type="submit" 
+          <ExpressiveButton
+            type="submit"
+            variant="secondaryFilled"
+            size="md"
             disabled={loading}
-            className="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-xs font-bold transition mt-2 disabled:opacity-50"
+            className="w-full mt-1"
           >
             {loading ? 'در حال اتصال...' : 'اتصال به خانواده'}
-          </button>
+          </ExpressiveButton>
         </form>
       )}
-
     </div>
   );
 }

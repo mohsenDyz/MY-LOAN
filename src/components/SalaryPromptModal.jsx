@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { Wallet, CheckCircle2, Calendar } from 'lucide-react';
 import { numberToPersianWords } from '../utils/numberToWords';
+import {
+  ExpressiveButton,
+  ExpressiveShapeBadge,
+  ExpressiveSheet,
+} from './m3/ExpressiveUI';
 
 export default function SalaryPromptModal({ isOpen, onClose, onConfirmSalary }) {
   const [salaryAmount, setSalaryAmount] = useState('');
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -15,62 +18,62 @@ export default function SalaryPromptModal({ isOpen, onClose, onConfirmSalary }) 
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-      <div className="bg-slate-800 border border-blue-500/30 p-6 rounded-2xl max-w-sm w-full space-y-4 shadow-2xl relative">
-        
-        {/* آیکون بالای مودال */}
-        <div className="w-12 h-12 bg-blue-600/20 text-blue-400 rounded-full flex items-center justify-center mx-auto border border-blue-500/30">
-          <Wallet size={24} />
-        </div>
+    <ExpressiveSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="امروز اول ماه است!"
+      subtitle="ثبت سریع حقوق یا درآمد ماهانه"
+    >
+      <div className="space-y-5 text-center">
+        <ExpressiveShapeBadge
+          shape="scallop"
+          tone="secondary"
+          size={62}
+          className="mx-auto"
+        >
+          <Wallet size={28} />
+        </ExpressiveShapeBadge>
 
-        <div className="text-center space-y-1">
-          <h3 className="font-bold text-base text-slate-100 flex items-center justify-center gap-1.5">
-            <Calendar size={16} className="text-blue-400" />
-            امروز اول ماه است!
-          </h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            آیا حقوق یا درآمد این ماه شما واریز شده است؟ می‌توانید مستقیم به موجودی اضافه کنید.
-          </p>
-        </div>
+        <p className="text-xs text-m3-on-surface-variant leading-relaxed flex items-center justify-center gap-1.5">
+          <Calendar size={14} className="text-m3-primary shrink-0" />
+          <span>
+            آیا حقوق این ماه واریز شده است؟ می‌توانید مستقیم به موجودی اضافه کنید.
+          </span>
+        </p>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-4 text-right">
           <div>
-            <label className="text-[11px] text-slate-300 block mb-1">مبلغ حقوق واریزی (تومان):</label>
-            <input 
-              type="number" 
+            <label className="text-xs font-bold text-m3-on-surface-variant block mb-1.5 pr-1">
+              مبلغ حقوق واریزی (تومان)
+            </label>
+            <input
+              type="number"
               placeholder="مثلاً: ۱۵۰۰۰۰۰۰"
               value={salaryAmount}
               onChange={(e) => setSalaryAmount(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-slate-100 text-left font-mono focus:outline-none focus:border-blue-500"
+              className="m3-field w-full p-3.5 text-lg font-black text-left m3-num"
               dir="ltr"
               autoFocus
               required
             />
             {salaryAmount && (
-              <p className="text-[11px] text-blue-400 mt-1.5 text-right font-medium">
-                {numberToPersianWords(Number(salaryAmount))}
-              </p>
+              <div className="mt-2 px-3.5 py-2 rounded-[16px] bg-m3-secondary-container/60 text-m3-on-secondary-container text-[11px] font-bold">
+                {numberToPersianWords(Number(salaryAmount))} تومان
+              </div>
             )}
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <button 
-              type="submit" 
-              className="flex-1 bg-blue-600 hover:bg-blue-500 text-white text-xs py-2.5 rounded-xl font-bold flex items-center justify-center gap-1.5 transition"
-            >
-              <CheckCircle2 size={15} /> ثبت در موجودی
-            </button>
-            <button 
-              type="button" 
-              onClick={onClose}
-              className="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs py-2.5 rounded-xl transition"
-            >
-              هنوز نه / بعداً
-            </button>
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <ExpressiveButton type="button" variant="surface" size="md" onClick={onClose}>
+              بعداً
+            </ExpressiveButton>
+            <ExpressiveButton type="submit" variant="secondaryFilled" size="md">
+              <CheckCircle2 size={15} />
+              <span>ثبت در موجودی</span>
+            </ExpressiveButton>
           </div>
         </form>
-
       </div>
-    </div>
+    </ExpressiveSheet>
   );
 }

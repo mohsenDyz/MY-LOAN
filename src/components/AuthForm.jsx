@@ -1,25 +1,33 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Loader2, AlertCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ShieldCheck, Loader2, AlertCircle, Sun, Moon, Mail, Lock } from 'lucide-react';
+import {
+  ExpressiveButton,
+  ExpressiveSegmentedTabs,
+  ExpressiveShapeBadge,
+  M3_SPRINGS,
+} from './m3/ExpressiveUI';
 
-export default function AuthForm({ 
-  isSignUp, 
-  setIsSignUp, 
-  email, 
-  setEmail, 
-  password, 
-  setPassword, 
-  handleAuth, 
+export default function AuthForm({
+  isSignUp,
+  setIsSignUp,
+  email,
+  setEmail,
+  password,
+  setPassword,
+  handleAuth,
   handleGoogleSignIn,
-  error, 
-  setError 
+  error,
+  setError,
+  theme = 'dark',
+  toggleTheme,
 }) {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  // مدیریت ارسال فرم ایمیل/رمز
   const onSubmitForm = async (e) => {
     e.preventDefault();
-    if (setError) setError(''); // پاک کردن ارور قبلی
+    if (setError) setError('');
     setLoading(true);
     try {
       await handleAuth(e);
@@ -30,7 +38,6 @@ export default function AuthForm({
     }
   };
 
-  // مدیریت کلیک دکمه گوگل
   const onGoogleClick = async () => {
     if (setError) setError('');
     setGoogleLoading(true);
@@ -44,40 +51,92 @@ export default function AuthForm({
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-4 font-sans" dir="rtl">
-      <div className="bg-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-700">
-        
-        {/* آیکون بالای فرم */}
-        <div className="flex justify-center mb-6">
-          <div className="bg-blue-600/20 p-4 rounded-full text-blue-400">
-            <ShieldCheck size={48} />
+    <div
+      className="min-h-screen bg-m3-bg text-m3-on-surface flex flex-col items-center justify-center p-4 relative overflow-hidden"
+      dir="rtl"
+    >
+      {/* نور ملایم تونال در پس‌زمینه */}
+      <div
+        className="pointer-events-none fixed -top-24 -right-24 w-80 h-80 rounded-full opacity-25 blur-3xl"
+        style={{ background: 'var(--md-sys-color-primary)' }}
+      />
+      <div
+        className="pointer-events-none fixed -bottom-28 -left-20 w-72 h-72 rounded-full opacity-20 blur-3xl"
+        style={{ background: 'var(--md-sys-color-secondary)' }}
+      />
+
+      {toggleTheme && (
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.9, rotate: 18 }}
+          transition={M3_SPRINGS.fastSpatial}
+          onClick={toggleTheme}
+          aria-label="تغییر تم"
+          className="fixed top-4 left-4 z-20 w-11 h-11 rounded-full bg-m3-surface-high text-m3-on-surface flex items-center justify-center shadow-[var(--md-sys-shadow-sm)] cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </motion.button>
+      )}
+
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={M3_SPRINGS.defaultSpatial}
+        className="relative z-10 w-full max-w-md bg-m3-surface-low rounded-[36px] p-7 shadow-[var(--md-sys-shadow-lg)] border border-m3-outline-variant/35 space-y-6"
+      >
+        {/* نشان ارگانیک M3 Expressive */}
+        <div className="flex flex-col items-center text-center space-y-3">
+          <ExpressiveShapeBadge shape="scallop" tone="primary" size={76}>
+            <ShieldCheck size={34} />
+          </ExpressiveShapeBadge>
+
+          <div>
+            <h1 className="text-2xl m3-headline text-m3-on-surface">
+              {isSignUp ? 'ساخت حساب جدید' : 'خوش آمدید'}
+            </h1>
+            <p className="text-xs text-m3-on-surface-variant mt-1.5 leading-relaxed">
+              {isSignUp
+                ? 'برای مدیریت هوشمند اقساط، وام‌ها و بودجه خانواده ثبت‌نام کنید'
+                : 'برای دسترسی به وام‌ها، صندوق‌ها و تراکنش‌های خود وارد شوید'}
+            </p>
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold text-center mb-2">
-          {isSignUp ? 'ایجاد حساب کاربری' : 'ورود به سامانه مدیریت وام'}
-        </h1>
-        <p className="text-slate-400 text-center text-sm mb-6">
-          {isSignUp ? 'اطلاعات خود را جهت ثبت‌نام وارد کنید' : 'برای مدیریت حساب‌ها و اقساط وارد شوید'}
-        </p>
+        {/* سوییچ ورود / ثبت‌نام با M3 Expressive Segmented Tabs */}
+        <ExpressiveSegmentedTabs
+          layoutId="auth-mode-tabs"
+          value={isSignUp ? 'signup' : 'signin'}
+          onChange={(val) => {
+            setIsSignUp(val === 'signup');
+            if (setError) setError('');
+          }}
+          options={[
+            { value: 'signin', label: 'ورود به حساب' },
+            { value: 'signup', label: 'ثبت‌نام جدید' },
+          ]}
+        />
 
-        {/* نمایش ارور با آیکون و انیمیشن */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3.5 rounded-xl text-sm mb-4 flex items-center gap-2.5 animate-in fade-in duration-200">
-            <AlertCircle size={18} className="shrink-0 text-red-400" />
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-m3-error-container text-m3-on-error-container p-3.5 rounded-[20px] text-xs font-medium flex items-center gap-2.5"
+          >
+            <AlertCircle size={18} className="shrink-0" />
             <span className="leading-relaxed">{error}</span>
-          </div>
+          </motion.div>
         )}
 
-        {/* دکمه ورود سریع با گوگل */}
-        <button
-          type="button"
+        {/* دکمه ورود با گوگل */}
+        <ExpressiveButton
+          variant="surface"
+          size="lg"
           disabled={googleLoading || loading}
           onClick={onGoogleClick}
-          className="w-full bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-medium p-3 rounded-lg transition duration-200 flex items-center justify-center gap-3 border border-slate-600 mb-4 active:scale-95"
+          className="w-full"
         >
           {googleLoading ? (
-            <Loader2 size={20} className="animate-spin text-blue-400" />
+            <Loader2 size={18} className="animate-spin text-m3-primary" />
           ) : (
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
@@ -99,53 +158,71 @@ export default function AuthForm({
             </svg>
           )}
           <span>{googleLoading ? 'در حال اتصال به گوگل...' : 'ورود سریع با حساب گوگل'}</span>
-        </button>
+        </ExpressiveButton>
 
-        <div className="relative my-6 text-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-700"></div>
-          </div>
-          <span className="relative bg-slate-800 px-3 text-xs text-slate-400">یا با ایمیل و رمز</span>
+        <div className="relative flex items-center justify-center">
+          <div className="w-full h-px bg-m3-outline-variant/60" />
+          <span className="absolute bg-m3-surface-low px-3 text-[11px] font-medium text-m3-on-surface-variant">
+            یا با ایمیل و رمز عبور
+          </span>
         </div>
 
         {/* فرم ایمیل و رمز */}
         <form onSubmit={onSubmitForm} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-slate-300">ایمیل</label>
-            <input 
-              type="email" 
-              required
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error && setError) setError(''); // پاک کردن ارور موقع تایپ
-              }}
-              placeholder="example@gmail.com"
-              className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:border-blue-500 text-left"
-              dir="ltr"
-            />
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              ایمیل
+            </label>
+            <div className="relative">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error && setError) setError('');
+                }}
+                placeholder="example@gmail.com"
+                className="m3-field w-full py-3.5 px-4 pr-11 text-sm text-left"
+                dir="ltr"
+              />
+              <Mail
+                size={17}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-m3-on-surface-variant pointer-events-none"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1 text-slate-300">رمز عبور</label>
-            <input 
-              type="password" 
-              required
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (error && setError) setError(''); // پاک کردن ارور موقع تایپ
-              }}
-              placeholder="••••••••"
-              className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100 focus:outline-none focus:border-blue-500 text-left"
-              dir="ltr"
-            />
+            <label className="block text-xs font-bold text-m3-on-surface-variant mb-1.5 pr-1">
+              رمز عبور
+            </label>
+            <div className="relative">
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error && setError) setError('');
+                }}
+                placeholder="••••••••"
+                className="m3-field w-full py-3.5 px-4 pr-11 text-sm text-left"
+                dir="ltr"
+              />
+              <Lock
+                size={17}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-m3-on-surface-variant pointer-events-none"
+              />
+            </div>
           </div>
 
-          <button 
+          <ExpressiveButton
             type="submit"
+            variant="filled"
+            size="lg"
             disabled={loading || googleLoading}
-            className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium p-3 rounded-lg transition duration-200 mt-2 shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 active:scale-95"
+            className="w-full mt-2"
           >
             {loading ? (
               <>
@@ -153,23 +230,11 @@ export default function AuthForm({
                 <span>در حال بررسی...</span>
               </>
             ) : (
-              <span>{isSignUp ? 'ثبت‌نام' : 'ورود به حساب'}</span>
+              <span>{isSignUp ? 'ایجاد حساب کاربری' : 'ورود به سامانه'}</span>
             )}
-          </button>
+          </ExpressiveButton>
         </form>
-
-        <div className="mt-6 text-center text-sm text-slate-400">
-          {isSignUp ? 'حساب کاربری دارید؟ ' : 'حساب کاربری ندارید؟ '}
-          <button 
-            type="button"
-            onClick={() => { setIsSignUp(!isSignUp); if (setError) setError(''); }}
-            className="text-blue-400 hover:underline font-medium"
-          >
-            {isSignUp ? 'ورود' : 'ثبت‌نام کنید'}
-          </button>
-        </div>
-
-      </div>
+      </motion.div>
     </div>
   );
 }

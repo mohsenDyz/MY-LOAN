@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
+import { ArrowRight, Check, Copy, CheckCircle2 } from 'lucide-react';
 import { toggleInstallmentStatus } from '../utils/storage';
+import {
+  ExpressiveButton,
+  ExpressiveProgressBar,
+} from './m3/ExpressiveUI';
 
 export default function LoanDetail({ loan, onBack, onUpdate }) {
   const [currentLoan, setCurrentLoan] = useState(loan);
   const [copied, setCopied] = useState(false);
 
-  // تغییر وضعیت پرداخت یک قسط
   const handleToggle = (instId) => {
     const updatedLoans = toggleInstallmentStatus(currentLoan.id, instId);
     const updated = updatedLoans.find((l) => l.id === currentLoan.id);
@@ -13,7 +17,6 @@ export default function LoanDetail({ loan, onBack, onUpdate }) {
     if (onUpdate) onUpdate();
   };
 
-  // کپی سریع کد یکتای تسهیلات
   const handleCopyCode = () => {
     if (currentLoan.loanCode) {
       navigator.clipboard.writeText(currentLoan.loanCode);
@@ -26,90 +29,105 @@ export default function LoanDetail({ loan, onBack, onUpdate }) {
   const progressPercent = Math.round((paidCount / currentLoan.totalCount) * 100);
 
   return (
-    <div className="max-w-md mx-auto p-4 dir-rtl text-right space-y-4 pb-20">
-      {/* دکمه بازگشت */}
-      <button
-        onClick={onBack}
-        className="text-sm font-bold text-indigo-600 flex items-center gap-1 hover:underline"
-      >
-        ➔ بازگشت به داشبورد
-      </button>
+    <div className="max-w-md mx-auto p-4 text-right space-y-5 pb-24" dir="rtl">
+      <ExpressiveButton variant="surface" size="xs" onClick={onBack}>
+        <ArrowRight size={14} />
+        <span>بازگشت به داشبورد</span>
+      </ExpressiveButton>
 
-      {/* هدر جزئیات وام */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-        <div className="flex justify-between items-start">
+      <div className="bg-m3-surface-container p-5 rounded-[30px] border border-m3-outline-variant/30 shadow-[var(--md-sys-shadow-sm)] space-y-4">
+        <div className="flex justify-between items-start gap-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-800">{currentLoan.title}</h2>
-            <p className="text-xs text-gray-400 mt-1">
+            <h2 className="text-lg font-extrabold text-m3-on-surface">
+              {currentLoan.title}
+            </h2>
+            <p className="text-xs text-m3-on-surface-variant mt-1 m3-num">
               مبلغ هر قسط: {currentLoan.installmentAmount.toLocaleString('fa-IR')} تومان
             </p>
           </div>
-          <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-            {progressPercent}٪ تسویه شده
+          <span className="text-xs font-extrabold bg-m3-primary-container text-m3-on-primary-container px-3 py-1 rounded-full m3-num shrink-0">
+            {progressPercent.toLocaleString('fa-IR')}٪ تسویه
           </span>
         </div>
 
-        {/* کد یکتای تسهیلات (با قابلیت کپی سریع) */}
+        <ExpressiveProgressBar value={progressPercent} tone="secondary" height={12} />
+
         {currentLoan.loanCode && (
-          <div className="bg-gray-50 p-3 rounded-xl flex items-center justify-between border border-gray-100">
+          <div className="bg-m3-surface-low p-3.5 rounded-[20px] flex items-center justify-between gap-2">
             <div>
-              <span className="text-xs text-gray-400 block">شماره تسهیلات / کد پرداخت:</span>
-              <span className="font-mono font-bold text-sm text-gray-700">{currentLoan.loanCode}</span>
+              <span className="text-[11px] text-m3-on-surface-variant block">
+                شماره تسهیلات / کد پرداخت:
+              </span>
+              <span className="font-mono font-extrabold text-sm text-m3-primary" dir="ltr">
+                {currentLoan.loanCode}
+              </span>
             </div>
-            <button
+            <ExpressiveButton
+              variant={copied ? 'secondary' : 'tonal'}
+              size="xs"
               onClick={handleCopyCode}
-              className="text-xs bg-white border border-gray-200 text-gray-600 px-3 py-1.5 rounded-lg shadow-2xs hover:bg-gray-100"
             >
-              {copied ? 'کپی شد! ✓' : 'کپی کد'}
-            </button>
+              {copied ? <Check size={13} /> : <Copy size={13} />}
+              <span>{copied ? 'کپی شد' : 'کپی کد'}</span>
+            </ExpressiveButton>
           </div>
         )}
 
-        {/* یادداشت */}
         {currentLoan.note && (
-          <p className="text-xs text-gray-500 bg-amber-50/60 p-2.5 rounded-lg border border-amber-100/50">
-            💡 {currentLoan.note}
+          <p className="text-xs bg-m3-tertiary-container/60 text-m3-on-tertiary-container p-3.5 rounded-[20px]">
+            {currentLoan.note}
           </p>
         )}
       </div>
 
-      {/* جدول/لیست تمام اقساط */}
-      <div>
-        <h3 className="font-bold text-gray-800 mb-3 text-sm">جدول اقساط ({paidCount} از {currentLoan.totalCount})</h3>
-        <div className="space-y-2">
+      <div className="space-y-3">
+        <h3 className="font-extrabold text-m3-on-surface text-sm px-1 m3-num">
+          جدول اقساط ({paidCount.toLocaleString('fa-IR')} از{' '}
+          {currentLoan.totalCount.toLocaleString('fa-IR')})
+        </h3>
+
+        <div className="m3-list-group">
           {currentLoan.installments.map((inst) => {
             const isPaid = inst.status === 'PAID';
             return (
               <div
                 key={inst.id}
-                className={`p-3.5 rounded-xl border flex items-center justify-between transition ${
-                  isPaid ? 'bg-emerald-50/50 border-emerald-100' : 'bg-white border-gray-100 shadow-2xs'
+                className={`m3-list-item p-4 flex items-center justify-between gap-2 ${
+                  isPaid
+                    ? 'bg-m3-secondary-container/55 text-m3-on-secondary-container'
+                    : 'bg-m3-surface-container text-m3-on-surface'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                    isPaid ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'
-                  }`}>
-                    {inst.installmentNumber}
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black m3-num ${
+                      isPaid
+                        ? 'bg-m3-secondary text-m3-on-secondary'
+                        : 'bg-m3-surface-high text-m3-on-surface-variant'
+                    }`}
+                  >
+                    {inst.installmentNumber.toLocaleString('fa-IR')}
                   </span>
                   <div>
-                    <p className={`text-sm font-semibold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
+                    <p
+                      className={`text-sm font-extrabold m3-num ${
+                        isPaid ? 'line-through opacity-75' : ''
+                      }`}
+                    >
                       {inst.amount.toLocaleString('fa-IR')} تومان
                     </p>
-                    <p className="text-xs text-gray-400">سررسید: {inst.dueDate}</p>
+                    <p className="text-[11px] opacity-75">سررسید: {inst.dueDate}</p>
                   </div>
                 </div>
 
-                <button
+                <ExpressiveButton
+                  variant={isPaid ? 'secondary' : 'filled'}
+                  size="xs"
                   onClick={() => handleToggle(inst.id)}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-lg transition ${
-                    isPaid
-                      ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
-                  }`}
                 >
-                  {isPaid ? 'پرداخت شده ✓' : 'ثبت پرداخت'}
-                </button>
+                  {isPaid && <CheckCircle2 size={13} />}
+                  <span>{isPaid ? 'پرداخت شده' : 'ثبت پرداخت'}</span>
+                </ExpressiveButton>
               </div>
             );
           })}
