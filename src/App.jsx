@@ -41,6 +41,11 @@ import SavingsBoxes from './components/SavingsBoxes';
 import AddLoanForm from './components/AddLoanForm';
 import LoanList from './components/LoanList';
 import { numberToPersianWords } from './utils/numberToWords';
+import {
+  formatJalaliDate,
+  getInstallmentDueDate,
+  getTodayJalali,
+} from './utils/jalali';
 import InstallPWA from './components/InstallPWA';
 import {
   ExpressiveButton,
@@ -125,6 +130,7 @@ export default function App() {
   const [monthlyAmount, setMonthlyAmount] = useState('');
   const [installments, setInstallments] = useState('');
   const [payDay, setPayDay] = useState('');
+  const [firstPayDate, setFirstPayDate] = useState(() => getTodayJalali());
   const [note, setNote] = useState('');
   const [showAddLoanModal, setShowAddLoanModal] = useState(false);
 
@@ -394,9 +400,48 @@ export default function App() {
                 <LoanList
                   loans={loans}
                   handleDeleteLoan={async (id) => await deleteDoc(doc(db, 'loans', id))}
-                  handleToggleInstallment={async (id, val) =>
-                    await updateDoc(doc(db, 'loans', id), { paidInstallments: val })
-                  }
+                  handleToggleInstallment={async (id, val) => {
+                    const targetLoan = loans.find((l) => l.id === id);
+                    if (!targetLoan) {
+                      await updateDoc(doc(db, 'loans', id), { paidInstallments: val });
+                      return;
+                    }
+                    const prevPaid = Number(targetLoan.paidInstallments || 0);
+                    let nextHistory = Array.isArray(targetLoan.paymentHistory)
+                      ? [...targetLoan.paymentHistory]
+                      : [];
+
+                    if (val > prevPaid) {
+                      const todayJ = getTodayJalali();
+                      const paidJalali = formatJalaliDate(todayJ);
+                      const nowIso = new Date().toISOString();
+                      for (let num = prevPaid + 1; num <= val; num++) {
+                        const dueJ = getInstallmentDueDate(targetLoan, num - 1);
+                        nextHistory.push({
+                          installmentNumber: num,
+                          paidAt: nowIso,
+                          paidJalali,
+                          dueJalali: formatJalaliDate(dueJ),
+                          amount: Number(targetLoan.monthlyAmount || 0),
+                        });
+                      }
+                    } else if (val < prevPaid) {
+                      nextHistory = nextHistory.filter(
+                        (entry) => Number(entry.installmentNumber) <= val
+                      );
+                    }
+
+                    await updateDoc(doc(db, 'loans', id), {
+                      paidInstallments: val,
+                      paymentHistory: nextHistory,
+                    });
+                  }}
+                  handleUpdateLoanSchedule={async (id, newFirstPayDate, newPayDay) => {
+                    await updateDoc(doc(db, 'loans', id), {
+                      firstPaymentJalali: newFirstPayDate,
+                      payDay: Number(newPayDay || newFirstPayDate?.day || 1),
+                    });
+                  }}
                   onOpenAddModal={() => setShowAddLoanModal(true)}
                 />
 
@@ -413,6 +458,8 @@ export default function App() {
                   setInstallments={setInstallments}
                   payDay={payDay}
                   setPayDay={setPayDay}
+                  firstPayDate={firstPayDate}
+                  setFirstPayDate={setFirstPayDate}
                   note={note}
                   setNote={setNote}
                   handleAddLoan={async (e) => {
@@ -423,6 +470,9 @@ export default function App() {
                     const mAmt = Number(monthlyAmount);
                     const inst = Number(installments);
                     const totalRepay = mAmt * inst;
+                    const resolvedPayDay = payDay
+                      ? Number(payDay)
+                      : Number(firstPayDate?.day || 1);
 
                     await addDoc(collection(db, 'loans'), {
                       title,
@@ -431,7 +481,9 @@ export default function App() {
                       totalAmount: totalRepay,
                       installments: inst,
                       paidInstallments: 0,
-                      payDay: payDay ? Number(payDay) : 1,
+                      payDay: resolvedPayDay,
+                      firstPaymentJalali: firstPayDate || getTodayJalali(),
+                      paymentHistory: [],
                       note: note || '',
                       userId: user.uid,
                       createdAt: serverTimestamp(),
@@ -442,6 +494,7 @@ export default function App() {
                     setMonthlyAmount('');
                     setInstallments('');
                     setPayDay('');
+                    setFirstPayDate(getTodayJalali());
                     setNote('');
                     setShowAddLoanModal(false);
                   }}
