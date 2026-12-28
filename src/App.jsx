@@ -13,6 +13,8 @@ import {
   db,
   googleProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
@@ -179,7 +181,45 @@ export default function App() {
     }
   }, []);
 
+  const getAuthErrorMessage = (err) => {
+    const code = err?.code || '';
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'ایمیل یا رمز عبور اشتباه است.';
+      case 'auth/invalid-email':
+        return 'فرمت ایمیل وارد شده معتبر نیست.';
+      case 'auth/email-already-in-use':
+        return 'این ایمیل قبلاً ثبت‌نام شده است. از تب «ورود به حساب» وارد شوید.';
+      case 'auth/weak-password':
+        return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+      case 'auth/too-many-requests':
+        return 'تعداد تلاش‌ها زیاد بوده است. لطفاً چند دقیقه دیگر دوباره امتحان کنید.';
+      case 'auth/network-request-failed':
+        return 'خطا در اتصال به سرور احراز هویت گوگل/فایربیس. در صورت نیاز از VPN استفاده کنید.';
+      case 'auth/unauthorized-domain':
+        return `این دامنه (${window.location.hostname}) در بخش Authorized Domains فایربیس مجاز نشده است.`;
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+        return 'پنجره ورود گوگل بسته شد.';
+      case 'auth/popup-blocked':
+        return 'مرورگر پنجره بازشو (Popup) را مسدود کرده است.';
+      case 'auth/operation-not-allowed':
+        return 'این روش ورود در تنظیمات Firebase Authentication فعال نشده است.';
+      default:
+        return `خطا در احراز هویت${code ? ` (${code})` : ''}.`;
+    }
+  };
+
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      if (err) {
+        console.error('Google redirect error:', err);
+        setError(getAuthErrorMessage(err));
+      }
+    });
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setError('');
@@ -233,11 +273,13 @@ export default function App() {
 
   const handleAuth = async (e) => {
     e.preventDefault();
+    const cleanEmail = email.trim();
     try {
-      if (isSignUp) await createUserWithEmailAndPassword(auth, email, password);
-      else await signInWithEmailAndPassword(auth, email, password);
+      if (isSignUp) await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      else await signInWithEmailAndPassword(auth, cleanEmail, password);
     } catch (err) {
-      setError('خطا در احراز هویت.');
+      console.error('Auth error:', err?.code, err?.message);
+      setError(getAuthErrorMessage(err));
     }
   };
 
@@ -245,7 +287,20 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setError('خطا در ورود گوگل.');
+      console.error('Google sign-in error:', err?.code, err?.message);
+      if (
+        err?.code === 'auth/popup-blocked' ||
+        err?.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          setError(getAuthErrorMessage(redirectErr));
+          return;
+        }
+      }
+      setError(getAuthErrorMessage(err));
     }
   };
 
